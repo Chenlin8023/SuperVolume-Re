@@ -43,7 +43,9 @@ include $(THEOS_MAKE_PATH)/bundle.mk
 include $(THEOS_MAKE_PATH)/tool.mk
 
 after-stage::
-	@ldid -SSRC/SVInjectionSync.ent.plist \
-		$(THEOS_STAGING_DIR)/usr/libexec/SVInjectionSync && \
-		echo "[SV] daemon entitlements applied"
-	@echo "[SV] build done (Apple toolchain — isa auth 自带，无需补丁；发版前仍跑 isa 断言复核)"
+	@if [ -f "$(THEOS_STAGING_DIR)/usr/libexec/SVInjectionSync" ]; then \
+		ldid -SSRC/SVInjectionSync.ent.plist \
+			"$(THEOS_STAGING_DIR)/usr/libexec/SVInjectionSync" && \
+			echo "[SV] daemon entitlements applied"; \
+	fi
+	@echo "[SV] stage done (Apple toolchain — isa auth 自带，无需补丁；发版前仍跑 isa 断言复核)"
