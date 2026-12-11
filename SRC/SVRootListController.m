@@ -83,11 +83,11 @@ static double _SVHUDDismissSeconds(void) {
     PSSpecifier *appsFooter = [PSSpecifier groupSpecifierWithName:@"HUD 外观"];
     // 【改动 C】应用列表语义备注（原版 footer @0xd85e 前的分组说明 + 新增待连接解释）
     [appsFooter setProperty:@"点按应用行勾选或取消，最多选择 128 项。后台自动同步注入名单，"
-        "通常需要几秒，无需重新打包。\n\n"
-        "勾选后胶囊显示「待连接」，表示该应用尚未加载插件：\n"
-        "· 首次勾选：完全退出并重开该应用即可生效\n"
-        "· 已重启仍显示：系统注入开关未放行该应用，或其音频引擎不在支持范围\n"
-        "· 取消勾选不会从运行中的进程卸载插件"
+        @"通常需要几秒，无需重新打包。\n\n"
+        @"勾选后胶囊显示「待连接」，表示该应用尚未加载插件：\n"
+        @"· 首次勾选：完全退出并重开该应用即可生效\n"
+        @"· 已重启仍显示：系统注入开关未放行该应用，或其音频引擎不在支持范围\n"
+        @"· 取消勾选不会从运行中的进程卸载插件"
         forKey:@"footerText"];
     [specs addObject:appsFooter];
 
@@ -112,7 +112,7 @@ static double _SVHUDDismissSeconds(void) {
 
     PSSpecifier *secondsGroup = [PSSpecifier groupSpecifierWithName:@"HUD 自动关闭"];
     [secondsGroup setProperty:@"1–120 秒，默认 5 秒。输入后收起键盘保存，或拖动滑块调整；"
-        "下次呼出面板生效。" forKey:@"footerText"];
+        @"下次呼出面板生效。" forKey:@"footerText"];
     [specs addObject:secondsGroup];
 
     PSSpecifier *secondsInput = [PSSpecifier preferenceSpecifierNamed:@"关闭时间（秒）"
@@ -135,7 +135,7 @@ static double _SVHUDDismissSeconds(void) {
 
     PSSpecifier *gestureGroup = [PSSpecifier groupSpecifierWithName:@"双指下滑手势"];
     [gestureGroup setProperty:@"竖屏默认启用。横屏默认关闭，避免游戏和横屏应用里误触；"
-        "需要横屏呼出时再打开下面开关。修改后立即生效。" forKey:@"footerText"];
+        @"需要横屏呼出时再打开下面开关。修改后立即生效。" forKey:@"footerText"];
     [specs addObject:gestureGroup];
 
     PSSpecifier *landscape = [PSSpecifier preferenceSpecifierNamed:@"横屏（游戏）也启用"
@@ -151,20 +151,20 @@ static double _SVHUDDismissSeconds(void) {
     // 【改动 A 已反映】原版"音量键只控制系统音量" → 音量键现在也呼出面板；
     // 【改动 A】点空白处关闭、面板水平居中已加入说明；【改动 B】透明度说明保留
     [about setProperty:
-        "呼出方式\n"
-        "· 双指下滑（超过 70 点松开）：桌面或已勾选且已重启的应用内可用\n"
-        "· 系统音量键：按任意音量键呼出面板；面板打开时音量键仍调系统音量\n"
-        "· 手势插件可发送 Darwin 通知 com.xx.superVolume/open\n"
-        "· 点面板以外空白处，或点右上角 ✕ 关闭\n\n"
-        "面板读数\n"
-        "· 主百分比与填充表示应用独立增益；点击胶囊高度直接设置 0–100%，"
-        "上下拖动微调，双击静音\n"
-        "· 胶囊底部「系」数值单独实时显示系统音量；实际输出同时受两者影响\n"
-        "· 「待连接」表示应用尚未加载插件（见 APP 生效设置分组说明）\n\n"
-        "音频支持\n"
-        "· AVPlayer / AVAudioPlayer / AVSampleBufferAudioRenderer 路径"
-        "（YouTube、爱奇艺需实机验证）\n"
-        "· 混音不保证阻止应用主动暂停或后台挂起"
+        @"呼出方式\n"
+        @"· 双指下滑（超过 70 点松开）：桌面或已勾选且已重启的应用内可用\n"
+        @"· 系统音量键：按任意音量键呼出面板；面板打开时音量键仍调系统音量\n"
+        @"· 手势插件可发送 Darwin 通知 com.xx.superVolume/open\n"
+        @"· 点面板以外空白处，或点右上角 ✕ 关闭\n\n"
+        @"面板读数\n"
+        @"· 主百分比与填充表示应用独立增益；点击胶囊高度直接设置 0–100%，"
+        @"上下拖动微调，双击静音\n"
+        @"· 胶囊底部「系」数值单独实时显示系统音量；实际输出同时受两者影响\n"
+        @"· 「待连接」表示应用尚未加载插件（见 APP 生效设置分组说明）\n\n"
+        @"音频支持\n"
+        @"· AVPlayer / AVAudioPlayer / AVSampleBufferAudioRenderer 路径"
+        @"（YouTube、爱奇艺需实机验证）\n"
+        @"· 混音不保证阻止应用主动暂停或后台挂起"
         forKey:@"footerText"];
     [specs addObject:about];
 
@@ -200,7 +200,7 @@ static double _SVHUDDismissSeconds(void) {
 - (void)setHUDOpacity:(id)value specifier:(PSSpecifier *)specifier {
     double v = 0;
     if ([specifier.identifier isEqualToString:@"SVHUDOpacityInput"]) {
-        NSString *s = [value.description stringByTrimmingCharactersInSet:
+        NSString *s = [[value description] stringByTrimmingCharactersInSet:
             [NSCharacterSet whitespaceAndNewlineCharacterSet]] ?: @"";
         NSScanner *sc = [NSScanner scannerWithString:s];
         NSInteger n = 0;
@@ -214,7 +214,7 @@ static double _SVHUDDismissSeconds(void) {
         if (isinf(v)) return;
         v = MIN(100.0, MAX(0.0, v));
     }
-    CFPreferencesSetValue((__bridge CFStringRef)SV_KEY_HUD_OPACITY, @(v),
+    CFPreferencesSetValue((__bridge CFStringRef)SV_KEY_HUD_OPACITY, (__bridge CFTypeRef)@(v),
         (__bridge CFStringRef)SV_DOMAIN, kCFPreferencesCurrentUser, kCFPreferencesAnyHost);
     CFPreferencesAppSynchronize((__bridge CFStringRef)SV_DOMAIN);
     notify_post(SV_NOTIF_APPEARANCE_CHANGED.UTF8String);
@@ -236,7 +236,7 @@ static double _SVHUDDismissSeconds(void) {
 - (void)setHUDSeconds:(id)value specifier:(PSSpecifier *)specifier {
     double v = 0;
     if ([specifier.identifier isEqualToString:@"SVHUDDismissInput"]) {
-        NSString *s = [value.description stringByTrimmingCharactersInSet:
+        NSString *s = [[value description] stringByTrimmingCharactersInSet:
             [NSCharacterSet whitespaceAndNewlineCharacterSet]] ?: @"";
         NSScanner *sc = [NSScanner scannerWithString:s];
         NSInteger n = 0;
@@ -250,7 +250,7 @@ static double _SVHUDDismissSeconds(void) {
         if (isinf(v)) return;
         v = MIN(120.0, MAX(1.0, v));
     }
-    CFPreferencesSetValue((__bridge CFStringRef)SV_KEY_HUD_SECONDS, @(v),
+    CFPreferencesSetValue((__bridge CFStringRef)SV_KEY_HUD_SECONDS, (__bridge CFTypeRef)@(v),
         (__bridge CFStringRef)SV_DOMAIN, kCFPreferencesCurrentUser, kCFPreferencesAnyHost);
     CFPreferencesAppSynchronize((__bridge CFStringRef)SV_DOMAIN);
     notify_post(SV_NOTIF_CHANGED.UTF8String);
