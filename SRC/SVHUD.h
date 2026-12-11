@@ -7,7 +7,7 @@
 @property (nonatomic, assign) BOOL sv_requested;
 @end
 
-@interface SVAppSwipeAction : NSObject
+@interface SVAppSwipeAction : NSObject <UIGestureRecognizerDelegate>
 + (instancetype)shared;
 @end
 

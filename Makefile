@@ -13,7 +13,7 @@ TWEAK_NAME = SuperVolume
 SuperVolume_FILES = SRC/Tweak.xm SRC/SVHUD.m SRC/AudioHooks.m SRC/SVGesture.m
 SuperVolume_FRAMEWORKS = UIKit AVFoundation AVFAudio AudioToolbox CoreFoundation MobileCoreServices
 SuperVolume_LDFLAGS = -L$(THEOS_PROJECT_DIR) -lsubstrate_roothide
-SuperVolume_CFLAGS = -fobjc-arc -Wall -Wno-unused-function -Wno-unused-variable
+SuperVolume_CFLAGS = -fobjc-arc -Wall -Wno-unused-function -Wno-unused-variable -Wno-error
 SuperVolume_OBJCCFLAGS = -fno-modules
 
 # ---------------------------------------------------------------------------
@@ -24,7 +24,7 @@ BUNDLE_NAME = SuperVolumePrefs
 SuperVolumePrefs_FILES = SRC/SVRootListController.m SRC/SVApplicationList.m
 SuperVolumePrefs_FRAMEWORKS = UIKit Preferences CoreFoundation MobileCoreServices
 SuperVolumePrefs_INSTALL_PATH = /Library/PreferenceBundles
-SuperVolumePrefs_CFLAGS = -fobjc-arc -Wall -Wno-unused-function -Wno-unused-variable
+SuperVolumePrefs_CFLAGS = -fobjc-arc -Wall -Wno-unused-function -Wno-unused-variable -Wno-error
 SuperVolumePrefs_OBJCCFLAGS = -fno-modules
 
 # ---------------------------------------------------------------------------
@@ -35,7 +35,7 @@ TOOL_NAME = SVInjectionSync
 SVInjectionSync_FILES = SRC/SVInjectionSync.m
 SVInjectionSync_FRAMEWORKS = Foundation CoreFoundation
 SVInjectionSync_INSTALL_PATH = /usr/libexec
-SVInjectionSync_CFLAGS = -fobjc-arc -Wall -Wno-unused-function -Wno-unused-variable
+SVInjectionSync_CFLAGS = -fobjc-arc -Wall -Wno-unused-function -Wno-unused-variable -Wno-error
 
 include $(THEOS_MAKE_PATH)/tweak.mk
 include $(THEOS_MAKE_PATH)/bundle.mk

@@ -7,6 +7,7 @@
 #import <os/log.h>
 #import <dlfcn.h>
 #import <sys/sysctl.h>
+#import <objc/message.h>
 
 SVHUD *_SVController = nil;
 UIWindow *_SVGestureHUDWindow = nil;
@@ -165,8 +166,9 @@ NSArray *_SVSavedApps(void) {
         float level = 1.0f;
         if ([lv respondsToSelector:@selector(floatValue)])
             level = _SVClamp([lv floatValue]);
+        BOOL mix = item[@"mix"] ? [(NSNumber *)item[@"mix"] boolValue] : YES;
         [out addObject:@{@"bundle": bundle, @"name": name,
-                         @"level": @(level), @"mix": @(item[@"mix"] ?: @YES)}];
+                         @"level": @(level), @"mix": @(mix)}];
     }
     return out;
 }
@@ -219,7 +221,7 @@ void _SVPublishGestureLandscape(void) {
         (int64_t)(0x8000000000000000ULL | (v && [v boolValue] ? 1 : 0)));
 }
 
-#pragma pragma mark - SVHUD
+#pragma mark - SVHUD
 
 @implementation SVHUD
 
@@ -286,7 +288,7 @@ void _SVPublishGestureLandscape(void) {
 // @0x6e80
 - (void)publishAll {
     for (NSDictionary *e in _entries) {
-        float level = _levels[e[@"bundle"]].floatValue;
+        float level = [(NSNumber *)_levels[e[@"bundle"]] floatValue];
         BOOL mix = [e[@"mix"] boolValue];
         [self publish:e[@"bundle"] level:level mix:mix active:_enabled];
     }
@@ -349,7 +351,7 @@ void _SVPublishGestureLandscape(void) {
         }
         uint64_t state = 0;
         pid_t pid = 0;
-        if (notify_get_state(token, (int64_t *)&state) == 0
+        if (notify_get_state(token, (uint64_t *)&state) == 0
             && state != 0 && state < 0x80000000) {
             pid = (pid_t)state;
             if (kill(pid, 0) != 0 || !_SVProcessMatchesBundle(pid, bundle)) pid = 0;
@@ -555,7 +557,7 @@ void _SVPublishGestureLandscape(void) {
 
 // @0xd838 — 填充自底向上：y=(1-level)*150, h=level*150；%数字；"系…"状态
 - (void)updateCapsule:(UIView *)cap {
-    float level = _SVClamp(_levels[cap.accessibilityIdentifier].floatValue);
+    float level = _SVClamp([(NSNumber *)_levels[cap.accessibilityIdentifier] floatValue]);
     float media = _SVMediaVolume();
     UIView *tint = [cap viewWithTag:SV_TAG_TINT];
     CGFloat h = level * SV_CAPSULE_H;
@@ -609,10 +611,10 @@ void _SVPublishGestureLandscape(void) {
     if (gr.state == UIGestureRecognizerStateBegan) {
         [_timer invalidate];
         os_log(OS_LOG_DEFAULT, "HUD drag began app=%{public}@ gain=%.3f", bundle,
-               _levels[bundle].doubleValue);
+               [(NSNumber *)_levels[bundle] doubleValue]);
     }
     CGPoint t = [gr translationInView:cap];
-    float base = _SVClamp(_levels[bundle].floatValue);
+    float base = _SVClamp([(NSNumber *)_levels[bundle] floatValue]);
     float level = _SVClamp(base - (float)(t.y / SV_CAPSULE_H));
     [gr setTranslation:CGPointZero inView:cap];
     _levels[bundle] = @(level);

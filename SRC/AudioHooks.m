@@ -19,6 +19,8 @@
 #import <dlfcn.h>
 #import <pthread.h>
 #import <libkern/OSAtomic.h>
+#import <objc/runtime.h>
+#import <objc/message.h>
 
 #pragma mark - 全局状态（_SV* 符号，地址为 dylib 内 BSS 位点）
 
@@ -144,7 +146,7 @@ static void _SVTrack(id player) {
     _SVManagedPlayerSeen = YES;
     @synchronized (_SVPlayers) {
         if (objc_getAssociatedObject(player, &_SVBaseKey) == nil) {
-            float v = _SVClamp(((id)player.volume).floatValue);
+            float v = _SVClamp([(AVPlayer *)player volume]);
             objc_setAssociatedObject(player, &_SVBaseKey, @(v), OBJC_ASSOCIATION_RETAIN);
         }
         [_SVPlayers addObject:player];
@@ -273,7 +275,7 @@ static void _SVRestoreAll(void) {
 // @0x14d90 — 从主通道 state 重读 mix 位（总开关/mix 任一变化都会经过这里）
 static void _SVRefreshMixState(void) {
     unsigned long long state = 0;
-    if (notify_get_state(_SVToken, (int64_t *)&state) == 0 && (state >> 63) & 1)
+    if (notify_get_state(_SVToken, (uint64_t *)&state) == 0 && (state >> 63) & 1)
         _SVMix = ((state >> 62) & 1) && (state & 0x10000);
 }
 
@@ -854,7 +856,7 @@ static void _SVShowStartupHUD(void) {
     float opacity = 0.7f;
     unsigned long long st = 0;
     if (_SVStartupAppearanceToken >= 0
-        && notify_get_state(_SVStartupAppearanceToken, (int64_t *)&st) == 0
+        && notify_get_state(_SVStartupAppearanceToken, (uint64_t *)&st) == 0
         && (st >> 63) & 1) {
         opacity = _SVClamp((float)(uint16_t)st / 10000.0f);
     }
@@ -960,7 +962,7 @@ void SVAudioEngineInstall(void) {
                               2 * NSEC_PER_SEC, 250 * NSEC_PER_MSEC);
     dispatch_source_set_event_handler(_SVBindingTimer, ^{
         unsigned long long state = 0;
-        if (notify_get_state(_SVToken, (int64_t *)&state) == 0 && (state >> 63) & 1) {
+        if (notify_get_state(_SVToken, (uint64_t *)&state) == 0 && (state >> 63) & 1) {
             if (state != _SVLastState) { _SVLastState = state; _SVReadState(); }
         } else {
             notify_post(SV_NOTIF_HELLO.UTF8String);  // HUD 不在场 → 重新登记

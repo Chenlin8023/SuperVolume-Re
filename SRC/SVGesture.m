@@ -21,7 +21,7 @@ static BOOL _SVGestureStateRead(NSString *channel, int *token) {
         *token = t;
     }
     unsigned long long state = 0;
-    if (notify_get_state(*token, (int64_t *)&state) == 0 && (state >> 63) & 1)
+    if (notify_get_state(*token, (uint64_t *)&state) == 0 && (state >> 63) & 1)
         return (state & 1) != 0;
     return NO;
 }

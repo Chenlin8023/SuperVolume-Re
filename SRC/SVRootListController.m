@@ -168,8 +168,8 @@ static double _SVHUDDismissSeconds(void) {
         forKey:@"footerText"];
     [specs addObject:about];
 
-    self.specifiers = specs;
-    return specs;
+    self.specifiers = [specs mutableCopy];
+    return self.specifiers;
 }
 
 // @0x937c — PSListController 标准 get 语义
