@@ -22,7 +22,7 @@
 
         if ([bundle isEqualToString:@"com.apple.springboard"]) {
             // HUD 宿主分支（block 304/341）
-            dispatch_async(dispatch_get_main_queue(), ^(int t) {
+            dispatch_async(dispatch_get_main_queue(), ^{
                 _SVController = [[SVHUD alloc] init];
                 int tok;
                 notify_register_dispatch(SV_NOTIF_CHANGED.UTF8String, &tok,
