@@ -99,7 +99,7 @@ static void SVSyncFilter(void) {
         for (id item in apps) {
             if (bundles.count > SYNC_MAX_APPS) return;  // 超限：整轮放弃
             if (![item isKindOfClass:[NSDictionary class]]) continue;
-            id bundle = item[@"bundle"];
+            NSString *bundle = item[@"bundle"];
             if (![bundle isKindOfClass:[NSString class]]
                 || bundle.length == 0 || bundle.length > SYNC_BUNDLE_MAX_LEN
                 || [bundle rangeOfCharacterFromSet:banned].location != NSNotFound
@@ -192,7 +192,7 @@ int main(int argc, char *argv[]) {
         dispatch_queue_t queue =
             dispatch_queue_create("com.xx.supervolume.injection-sync", DISPATCH_QUEUE_SERIAL);
         int token = 0;
-        notify_register_dispatch("com.xx.superVolume/changed", &token, queue, ^{
+        notify_register_dispatch("com.xx.superVolume/changed", &token, queue, ^(int t) {
             SVSyncFilter();
         });
         dispatch_source_t timer =
