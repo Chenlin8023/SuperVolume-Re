@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+label=com.chenlin8023.supervolume.re.sync
+case "${1:-}" in
+configure)
+  launchctl bootout "system/$label" 2>/dev/null || true
+  launchctl bootstrap system "/Library/LaunchDaemons/com.chenlin8023.supervolume.re.sync.plist"
+  ;;
+esac

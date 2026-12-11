@@ -1,0 +1,35 @@
+name: Build SuperVolume-Re
+
+permissions:
+    contents: read
+
+on:
+    push:
+        branches:
+            - main
+    workflow_dispatch:
+
+jobs:
+    build:
+        runs-on: macos-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Set up Theos
+              uses: waruhachi/theos-action@v2.6.3
+              with:
+                  theos-src: "waruhachi/theos"
+                  theos-branch: "main"
+                  sdks-src: "waruhachi/sdks"
+                  sdks-branch: "main"
+
+            - name: Build package (roothide native, arm64+arm64e)
+              shell: bash
+              run: |
+                  make clean package FINALPACKAGE=1
+
+            - name: Upload DEB
+              uses: actions/upload-artifact@v7
+              with:
+                  name: roothide-package
+                  path: packages/*.deb

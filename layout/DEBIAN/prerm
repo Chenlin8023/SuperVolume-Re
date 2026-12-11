@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+label=com.chenlin8023.supervolume.re.sync
+case "${1:-}" in
+remove|upgrade|deconfigure)
+  launchctl bootout "system/$label" 2>/dev/null || true
+  ;;
+esac
