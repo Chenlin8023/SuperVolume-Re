@@ -956,7 +956,7 @@ void SVAudioEngineInstall(void) {
 
     // 主通道 + 首读 + hello + 2s bindingTimer 自愈
     notify_register_dispatch(_SVChannel(_SVBundle).UTF8String, &_SVToken,
-        dispatch_get_main_queue(), ^{ _SVReadState(); });
+        dispatch_get_main_queue(), ^(int t) { _SVReadState(); });
     _SVReadState();
     notify_post(SV_NOTIF_HELLO.UTF8String);
     _SVBindingTimer = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0,
@@ -980,7 +980,7 @@ void SVAudioEngineInstall(void) {
         usingBlock:^(NSNotification *n) {
             os_log(_SVLog, "app will resign active app=%{public}@ state=%ld",
                    _SVBundle, UIApplication.sharedApplication.applicationState);
-   
+        }];
     [nc addObserverForName:AVAudioSessionInterruptionNotification object:nil queue:nil
         usingBlock:^(NSNotification *n) {
             os_log(_SVLog, "session interruption type=%ld reason=%ld",

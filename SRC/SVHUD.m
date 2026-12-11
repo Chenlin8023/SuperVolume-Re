@@ -64,10 +64,12 @@ float _SVMediaVolume(void) {
     SEL sharedSel = NSSelectorFromString(@"sharedAVSystemController");
     SEL getSel = NSSelectorFromString(@"getVolume:forCategory:");
     if (!cls || ![cls respondsToSelector:sharedSel]) return NAN;
-    id shared = ((id(*)(id, SEL))objc_msgSend)(cls, sharedSel);
+    typedef id (*Send0)(id, SEL);
+    typedef BOOL (*Send2)(id, SEL, float *, NSString *);
+    id shared = ((Send0)objc_msgSend)(cls, sharedSel);
     float vol = NAN;
     if ([shared respondsToSelector:getSel]) {
-        BOOL ok = (BOOL)objc_msgSend(shared, getSel, &vol, @"Audio/Video");
+        BOOL ok = ((Send2)objc_msgSend)(shared, getSel, &vol, @"Audio/Video");
         if (!ok || isinf(vol)) return NAN;
         return _SVClamp(vol);
     }
