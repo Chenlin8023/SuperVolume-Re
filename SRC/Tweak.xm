@@ -22,23 +22,23 @@
 
         if ([bundle isEqualToString:@"com.apple.springboard"]) {
             // HUD 宿主分支（block 304/341）
-            dispatch_async(dispatch_get_main_queue(), ^{
+            dispatch_async(dispatch_get_main_queue(), ^(int t) {
                 _SVController = [[SVHUD alloc] init];
                 int tok;
                 notify_register_dispatch(SV_NOTIF_CHANGED.UTF8String, &tok,
-                    dispatch_get_main_queue(), ^{ [_SVController reloadSettings]; });
+                    dispatch_get_main_queue(), ^(int t) { [_SVController reloadSettings]; });
                 notify_register_dispatch(SV_NOTIF_OPEN.UTF8String, &tok,
-                    dispatch_get_main_queue(), ^{ [_SVController show]; });
+                    dispatch_get_main_queue(), ^(int t) { [_SVController show]; });
                 notify_register_dispatch(SV_NOTIF_FOREGROUND_CHANGED.UTF8String, &tok,
-                    dispatch_get_main_queue(), ^{ [_SVController syncRunningEntries]; });
+                    dispatch_get_main_queue(), ^(int t) { [_SVController syncRunningEntries]; });
                 notify_register_dispatch(SV_NOTIF_HELLO.UTF8String, &tok,
-                    dispatch_get_main_queue(), ^{ [_SVController publishAll]; });
+                    dispatch_get_main_queue(), ^(int t) { [_SVController publishAll]; });
                 notify_register_dispatch(SV_NOTIF_GESTURE_CHANGED.UTF8String, &tok,
-                    dispatch_get_main_queue(), ^{ /* _SVPublishGestureLandscape @0x7d64 */ });
+                    dispatch_get_main_queue(), ^(int t) { /* _SVPublishGestureLandscape @0x7d64 */ });
                 notify_register_dispatch(SV_NOTIF_APPEARANCE_CHANGED.UTF8String, &tok,
-                    dispatch_get_main_queue(), ^{ /* _SVPublishAppearance @0x7cd4 */ });
+                    dispatch_get_main_queue(), ^(int t) { /* _SVPublishAppearance @0x7cd4 */ });
                 notify_register_dispatch(SV_NOTIF_DEBUG_SWEEP.UTF8String, &tok,
-                    dispatch_get_main_queue(), ^{ /* debug sweep */ });
+                    dispatch_get_main_queue(), ^(int t) { /* debug sweep */ });
                 [_SVController refreshLauncher];
                 NSTimer *t = [NSTimer timerWithTimeInterval:SV_LAUNCHER_TIMER_INTERVAL
                     target:_SVController selector:@selector(refreshLauncher)
