@@ -7,7 +7,12 @@ extern os_log_t _SVLog;
 extern NSString *_SVBundle;
 extern BOOL _SVForcePCM;
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // app 进程音频引擎统一安装（原 _SVInitialize 非 SpringBoard 分支）
+// （AudioHooks.m=纯 ObjC 编译，Tweak.xm=ObjC++；函数符号必须 C 链接）
 void SVAudioEngineInstall(void);
 
 // @0x16b40 — ObjC hook 包装（探测后 MSHookMessageEx，支持类方法）
@@ -17,5 +22,9 @@ void _SVHook(Class cls, const char *sel, IMP newImp, IMP *origOut);
 void MSHookFunction(void *symbol, void *replacement, void **original);
 void MSHookMessageEx(Class _class, SEL message, IMP hook, IMP *old);
 
-// 来自 SVHUD.m
-extern NSString *_SVChannel(NSString *bundle);
+// 来自 SVHUD.m（.m = C 链接）
+NSString *_SVChannel(NSString *bundle);
+
+#ifdef __cplusplus
+}
+#endif
