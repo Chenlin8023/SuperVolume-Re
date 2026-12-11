@@ -1,0 +1,877 @@
+﻿2026-12-11T16:42:04.3173220Z Current runner version: '2.338.2'
+2026-12-11T16:42:04.3216810Z ##[group]Runner Image Provisioner
+2026-12-11T16:42:04.3225590Z Hosted Compute Agent
+2026-12-11T16:42:04.3226030Z Version: 20261111.635
+2026-12-11T16:42:04.3231630Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-11T16:42:04.3233290Z Build Date: 2026-11-11T01:49:01Z
+2026-12-11T16:42:04.3234530Z Worker ID: {56fa69eb-55d1-4c6f-b89d-3bdf6c1f4d97}
+2026-12-11T16:42:04.3235830Z Region: westus
+2026-12-11T16:42:04.3236750Z Cloud: MacCloud
+2026-12-11T16:42:04.3237660Z ##[endgroup]
+2026-12-11T16:42:04.3242030Z ##[group]Operating System
+2026-12-11T16:42:04.3243070Z macOS
+2026-12-11T16:42:04.3245120Z 26.7.3
+2026-12-11T16:42:04.3246260Z 25G342
+2026-12-11T16:42:04.3247160Z ##[endgroup]
+2026-12-11T16:42:04.3248070Z ##[group]Runner Image
+2026-12-11T16:42:04.3249090Z Image: macos-26-arm64
+2026-12-11T16:42:04.3250060Z Version: 20261207.0551.1
+2026-12-11T16:42:04.3252410Z Included Software: https://github.com/actions/runner-images/blob/macos-26-arm64/20261207.0551/images/macos/macos-26-arm64-Readme.md
+2026-12-11T16:42:04.3255290Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-26-arm64%2F20261207.0551
+2026-12-11T16:42:04.3257080Z ##[endgroup]
+2026-12-11T16:42:04.3259000Z ##[group]GITHUB_TOKEN Permissions
+2026-12-11T16:42:04.3265700Z Contents: read
+2026-12-11T16:42:04.3266660Z Metadata: read
+2026-12-11T16:42:04.3267590Z ##[endgroup]
+2026-12-11T16:42:04.3271560Z Secret source: Actions
+2026-12-11T16:42:04.3273130Z Cache mode: write
+2026-12-11T16:42:04.3274610Z Prepare workflow directory
+2026-12-11T16:42:04.3977680Z Prepare all required actions
+2026-12-11T16:42:04.4117820Z Getting action download info
+2026-12-11T16:42:04.8032800Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-11T16:42:05.2118510Z Download action repository 'waruhachi/theos-action@v2.6.3' (SHA:97afc8c6c361c8b379ee64f42c8a0e41d725ce37)
+2026-12-11T16:42:05.8289640Z Download action repository 'actions/upload-artifact@v7' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-11T16:42:06.0861340Z Getting action download info
+2026-12-11T16:42:06.2616490Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+2026-12-11T16:42:06.4377880Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-11T16:42:06.6607920Z Complete job name: build
+2026-12-11T16:42:06.7301030Z ##[group]Run actions/checkout@v7
+2026-12-11T16:42:06.7301930Z with:
+2026-12-11T16:42:06.7302530Z   repository: Chenlin8023/SuperVolume-Re
+2026-12-11T16:42:06.7307900Z   token: ***
+2026-12-11T16:42:06.7308430Z   ssh-strict: true
+2026-12-11T16:42:06.7308970Z   ssh-user: git
+2026-12-11T16:42:06.7309540Z   persist-credentials: true
+2026-12-11T16:42:06.7310140Z   clean: true
+2026-12-11T16:42:06.7310700Z   sparse-checkout-cone-mode: true
+2026-12-11T16:42:06.7311350Z   fetch-depth: 1
+2026-12-11T16:42:06.7311990Z   fetch-tags: false
+2026-12-11T16:42:06.7312540Z   show-progress: true
+2026-12-11T16:42:06.7313110Z   lfs: false
+2026-12-11T16:42:06.7313740Z   submodules: false
+2026-12-11T16:42:06.7314310Z   set-safe-directory: true
+2026-12-11T16:42:06.7315030Z   allow-unsafe-pr-checkout: false
+2026-12-11T16:42:06.7315920Z ##[endgroup]
+2026-12-11T16:42:07.1759040Z Syncing repository: Chenlin8023/SuperVolume-Re
+2026-12-11T16:42:07.1761250Z ##[group]Getting Git version info
+2026-12-11T16:42:07.1762890Z Working directory is '/Users/runner/work/SuperVolume-Re/SuperVolume-Re'
+2026-12-11T16:42:07.1779440Z [command]/opt/homebrew/bin/git version
+2026-12-11T16:42:07.2137240Z git version 2.56.1
+2026-12-11T16:42:07.2156990Z ##[endgroup]
+2026-12-11T16:42:07.2170780Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/6078aa4d-8c1a-4c28-89a9-bdc2ff59aca6/.gitconfig'
+2026-12-11T16:42:07.2176620Z Temporarily overriding HOME='/Users/runner/work/_temp/6078aa4d-8c1a-4c28-89a9-bdc2ff59aca6' before making global git config changes
+2026-12-11T16:42:07.2206140Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-11T16:42:07.2219420Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/SuperVolume-Re/SuperVolume-Re
+2026-12-11T16:42:07.2352490Z Deleting the contents of '/Users/runner/work/SuperVolume-Re/SuperVolume-Re'
+2026-12-11T16:42:07.2355680Z ##[group]Determining repository object format
+2026-12-11T16:42:07.2356800Z ##[endgroup]
+2026-12-11T16:42:07.2357840Z ##[group]Initializing the repository
+2026-12-11T16:42:07.2359610Z [command]/opt/homebrew/bin/git init /Users/runner/work/SuperVolume-Re/SuperVolume-Re
+2026-12-11T16:42:07.2666790Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-11T16:42:07.2669010Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-11T16:42:07.2670870Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-11T16:42:07.2672200Z hint: call:
+2026-12-11T16:42:07.2674110Z hint:
+2026-12-11T16:42:07.2675070Z hint: 	git config --global init.defaultBranch <name>
+2026-12-11T16:42:07.2676200Z hint:
+2026-12-11T16:42:07.2677420Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-11T16:42:07.2679010Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-11T16:42:07.2680390Z hint:
+2026-12-11T16:42:07.2681370Z hint: 	git branch -m <name>
+2026-12-11T16:42:07.2682470Z hint:
+2026-12-11T16:42:07.2683410Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-11T16:42:07.2690730Z Initialized empty Git repository in /Users/runner/work/SuperVolume-Re/SuperVolume-Re/.git/
+2026-12-11T16:42:07.2708570Z [command]/opt/homebrew/bin/git remote add origin https://github.com/Chenlin8023/SuperVolume-Re
+2026-12-11T16:42:07.2825750Z ##[endgroup]
+2026-12-11T16:42:07.2827130Z ##[group]Disabling automatic garbage collection
+2026-12-11T16:42:07.2828430Z [command]/opt/homebrew/bin/git config --local gc.auto 0
+2026-12-11T16:42:07.2969150Z ##[endgroup]
+2026-12-11T16:42:07.2972170Z ##[group]Setting up auth
+2026-12-11T16:42:07.2974520Z Removing SSH command configuration
+2026-12-11T16:42:07.2978280Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T16:42:07.3026490Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T16:42:07.4815910Z Removing HTTP extra header
+2026-12-11T16:42:07.4817650Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T16:42:07.4919920Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T16:42:07.6238060Z Removing includeIf entries pointing to credentials config files
+2026-12-11T16:42:07.6342570Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T16:42:07.6421080Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-11T16:42:07.7721300Z [command]/opt/homebrew/bin/git config --file /Users/runner/work/_temp/git-credentials-840ff606-79af-4e27-8b8a-d4774c49b1c7.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-11T16:42:07.8037880Z [command]/opt/homebrew/bin/git config --local includeIf.gitdir:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/.git.path /Users/runner/work/_temp/git-credentials-840ff606-79af-4e27-8b8a-d4774c49b1c7.config
+2026-12-11T16:42:07.8258940Z [command]/opt/homebrew/bin/git config --local includeIf.gitdir:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/.git/worktrees/*.path /Users/runner/work/_temp/git-credentials-840ff606-79af-4e27-8b8a-d4774c49b1c7.config
+2026-12-11T16:42:07.8274590Z [command]/opt/homebrew/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-840ff606-79af-4e27-8b8a-d4774c49b1c7.config
+2026-12-11T16:42:07.8296020Z [command]/opt/homebrew/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-840ff606-79af-4e27-8b8a-d4774c49b1c7.config
+2026-12-11T16:42:07.8358520Z ##[endgroup]
+2026-12-11T16:42:07.8359730Z ##[group]Fetching the repository
+2026-12-11T16:42:07.8361560Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +a8383d36e5b384df72e03a1500d8bd618bda8641:refs/remotes/origin/main
+2026-12-11T16:42:08.5396770Z From https://github.com/Chenlin8023/SuperVolume-Re
+2026-12-11T16:42:08.5660980Z  * [new ref]         a8383d36e5b384df72e03a1500d8bd618bda8641 -> origin/main
+2026-12-11T16:42:08.5816950Z [command]/opt/homebrew/bin/git branch --list --remote origin/main
+2026-12-11T16:42:08.5826690Z   origin/main
+2026-12-11T16:42:08.5897470Z [command]/opt/homebrew/bin/git rev-parse refs/remotes/origin/main
+2026-12-11T16:42:08.5936870Z a8383d36e5b384df72e03a1500d8bd618bda8641
+2026-12-11T16:42:08.5987300Z ##[endgroup]
+2026-12-11T16:42:08.6028150Z ##[group]Determining the checkout info
+2026-12-11T16:42:08.6029940Z ##[endgroup]
+2026-12-11T16:42:08.6043900Z [command]/opt/homebrew/bin/git sparse-checkout disable
+2026-12-11T16:42:08.6116600Z [command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-11T16:42:08.6288470Z ##[group]Checking out the ref
+2026-12-11T16:42:08.6290350Z [command]/opt/homebrew/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-11T16:42:08.6465150Z Switched to a new branch 'main'
+2026-12-11T16:42:08.6479010Z branch 'main' set up to track 'origin/main'.
+2026-12-11T16:42:08.6485430Z ##[endgroup]
+2026-12-11T16:42:08.6762110Z [command]/opt/homebrew/bin/git log -1 --format=%H
+2026-12-11T16:42:08.6831170Z a8383d36e5b384df72e03a1500d8bd618bda8641
+2026-12-11T16:42:08.7393890Z ##[group]Run waruhachi/theos-action@v2.6.3
+2026-12-11T16:42:08.7394280Z with:
+2026-12-11T16:42:08.7394490Z   theos-src: waruhachi/theos
+2026-12-11T16:42:08.7394760Z   theos-branch: main
+2026-12-11T16:42:08.7395030Z   sdks-src: waruhachi/sdks
+2026-12-11T16:42:08.7395200Z   sdks-branch: main
+2026-12-11T16:42:08.7395410Z   remotelog: false
+2026-12-11T16:42:08.7395630Z   remotelog-src: Muirey03/RemoteLog
+2026-12-11T16:42:08.7395880Z   remotelog-branch: master
+2026-12-11T16:42:08.7396060Z   libgcuniversal: false
+2026-12-11T16:42:08.7396320Z   libgcuniversal-src: MrGcGamer/LibGcUniversalDocumentation
+2026-12-11T16:42:08.7396660Z   libgcuniversal-branch: master
+2026-12-11T16:42:08.7397040Z   altlist: false
+2026-12-11T16:42:08.7397240Z   altlist-src: opa334/AltList
+2026-12-11T16:42:08.7397460Z   altlist-branch: main
+2026-12-11T16:42:08.7397620Z   comet: false
+2026-12-11T16:42:08.7397780Z   comet-src: waruhachi/Comet
+2026-12-11T16:42:08.7397950Z   comet-branch: main
+2026-12-11T16:42:08.7398150Z   orion: false
+2026-12-11T16:42:08.7398380Z   orion-src: theos/orion
+2026-12-11T16:42:08.7398620Z   orion-branch: master
+2026-12-11T16:42:08.7398820Z ##[endgroup]
+2026-12-11T16:42:08.7458670Z ##[start-action display=Adding Theos Environment Variables;id=__waruhachi_theos-action.__run]
+2026-12-11T16:42:08.7530540Z ##[group]Run echo "THEOS=/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos" >> $GITHUB_ENV
+2026-12-11T16:42:08.7531280Z [36;1mecho "THEOS=/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos" >> $GITHUB_ENV[0m
+2026-12-11T16:42:08.7585870Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-11T16:42:08.7586230Z ##[endgroup]
+2026-12-11T16:42:08.8280280Z ##[end-action id=__waruhachi_theos-action.__run;outcome=success;conclusion=success;duration_ms=82]
+2026-12-11T16:42:08.8283930Z ##[start-action display=Generate Cache Key;id=__waruhachi_theos-action.cache-key]
+2026-12-11T16:42:08.8309670Z ##[group]Run set -euo pipefail
+2026-12-11T16:42:08.8309960Z [36;1mset -euo pipefail[0m
+2026-12-11T16:42:08.8310230Z [36;1m[0m
+2026-12-11T16:42:08.8310960Z [36;1mtheos_sha=$(gh api -H 'Accept: application/vnd.github.sha' /repos/waruhachi/theos/commits/main)[0m
+2026-12-11T16:42:08.8311550Z [36;1msdks_sha=$(gh api -H 'Accept: application/vnd.github.sha' /repos/waruhachi/sdks/commits/main)[0m
+2026-12-11T16:42:08.8311930Z [36;1m[0m
+2026-12-11T16:42:08.8312100Z [36;1mif [[ "false" == 'true' ]]; then[0m
+2026-12-11T16:42:08.8312590Z [36;1m  libgc_sha=$(gh api -H 'Accept: application/vnd.github.sha' /repos/MrGcGamer/LibGcUniversalDocumentation/commits/master)[0m
+2026-12-11T16:42:08.8313100Z [36;1melse[0m
+2026-12-11T16:42:08.8313290Z [36;1m  libgc_sha="none"[0m
+2026-12-11T16:42:08.8313490Z [36;1mfi[0m
+2026-12-11T16:42:08.8313630Z [36;1m[0m
+2026-12-11T16:42:08.8313780Z [36;1mif [[ "false" == 'true' ]]; then[0m
+2026-12-11T16:42:08.8314180Z [36;1m  altlist_sha=$(gh api -H 'Accept: application/vnd.github.sha' /repos/opa334/AltList/commits/main)[0m
+2026-12-11T16:42:08.8314610Z [36;1melse[0m
+2026-12-11T16:42:08.8314820Z [36;1m  altlist_sha="none"[0m
+2026-12-11T16:42:08.8315030Z [36;1mfi[0m
+2026-12-11T16:42:08.8315160Z [36;1m[0m
+2026-12-11T16:42:08.8315850Z [36;1mecho "key=waruhachi/theos-main-$theos_sha|waruhachi/sdks-main-$sdks_sha|MrGcGamer/LibGcUniversalDocumentation-master-$libgc_sha|opa334/AltList-main-$altlist_sha" >> $GITHUB_OUTPUT[0m
+2026-12-11T16:42:08.8350770Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-11T16:42:08.8351100Z env:
+2026-12-11T16:42:08.8351330Z   THEOS: /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos
+2026-12-11T16:42:08.8353940Z   GH_TOKEN: ***
+2026-12-11T16:42:08.8354150Z ##[endgroup]
+2026-12-11T16:42:10.1714110Z ##[end-action id=__waruhachi_theos-action.cache-key;outcome=success;conclusion=success;duration_ms=1342]
+2026-12-11T16:42:10.1720150Z ##[start-action display=Install dependencies;id=__waruhachi_theos-action.__run_2]
+2026-12-11T16:42:10.1773250Z ##[group]Run set -euo pipefail
+2026-12-11T16:42:10.1776840Z [36;1mset -euo pipefail[0m
+2026-12-11T16:42:10.1777280Z [36;1m[0m
+2026-12-11T16:42:10.1777580Z [36;1mbrew install make ldid[0m
+2026-12-11T16:42:10.1778000Z [36;1mecho "$(brew --prefix make)/libexec/gnubin" >> $GITHUB_PATH[0m
+2026-12-11T16:42:10.1875900Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-11T16:42:10.1876740Z env:
+2026-12-11T16:42:10.1877470Z   THEOS: /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos
+2026-12-11T16:42:10.1878250Z ##[endgroup]
+2026-12-11T16:42:13.4809270Z [32m==>[0m [1mDownloading bottle manifests[0m
+2026-12-11T16:42:13.4876480Z ✔︎ Bottle Manifest make (4.4.1)
+2026-12-11T16:42:13.4877430Z ✔︎ Bottle Manifest ldid (2.1.5_2)
+2026-12-11T16:42:13.5589200Z [34m==>[0m [1mWould install 2 formulae:[0m
+2026-12-11T16:42:13.5612330Z make  4.4.1    (430.2KB)
+2026-12-11T16:42:13.5614350Z ldid  2.1.5_2  (75.2KB)
+2026-12-11T16:42:13.5615970Z [34m==>[0m [1mWould install 1 dependency for ldid:[0m
+2026-12-11T16:42:13.5617200Z libplist 2.8.1
+2026-12-11T16:42:13.5902620Z [32m==>[0m [1mFetching downloads for: [32mmake[39m and [32mldid[39m[0m
+2026-12-11T16:42:13.9624090Z ✔︎ Bottle Manifest libplist (2.8.1)
+2026-12-11T16:42:15.7965100Z ✔︎ Bottle libplist (2.8.1)
+2026-12-11T16:42:15.8067550Z ✔︎ Bottle ldid (2.1.5_2)
+2026-12-11T16:42:15.8270880Z ✔︎ Bottle make (4.4.1)
+2026-12-11T16:42:15.8371540Z [34m==>[0m [1mPouring make--4.4.1.arm64_tahoe.bottle.1.tar.gz[0m
+2026-12-11T16:42:17.8408030Z 🍺  /opt/homebrew/Cellar/make/4.4.1: 17 files, 1.3MB
+2026-12-11T16:42:17.8611040Z [32m==>[0m [1mInstalling ldid dependency: [32mlibplist[39m (2.8.1)[0m
+2026-12-11T16:42:17.8719220Z [34m==>[0m [1mPouring libplist--2.8.1.arm64_tahoe.bottle.tar.gz[0m
+2026-12-11T16:42:19.8739690Z 🍺  /opt/homebrew/Cellar/libplist/2.8.1: 33 files, 665.4KB
+2026-12-11T16:42:19.8842270Z [32m==>[0m [1mInstalling [32mldid[39m[0m
+2026-12-11T16:42:19.8943930Z [34m==>[0m [1mPouring ldid--2.1.5_2.arm64_tahoe.bottle.tar.gz[0m
+2026-12-11T16:42:21.9776630Z 🍺  /opt/homebrew/Cellar/ldid/2.1.5_2: 6 files, 285.3KB
+2026-12-11T16:42:21.9780060Z [32m==>[0m [1mCaveats[0m
+2026-12-11T16:42:21.9793380Z [34m==>[0m [1mmake[0m
+2026-12-11T16:42:21.9794520Z GNU "make" has been installed as "gmake".
+2026-12-11T16:42:21.9795180Z If you need to use it as "make", you can add a "gnubin" directory
+2026-12-11T16:42:21.9796080Z to your PATH from your bashrc like:
+2026-12-11T16:42:21.9796400Z 
+2026-12-11T16:42:21.9796660Z     PATH="/opt/homebrew/opt/make/libexec/gnubin:$PATH"
+2026-12-11T16:42:22.0547260Z ##[end-action id=__waruhachi_theos-action.__run_2;outcome=success;conclusion=success;duration_ms=11882]
+2026-12-11T16:42:22.0556530Z ##[start-action display=Theos Cache;id=__waruhachi_theos-action.theos-cache]
+2026-12-11T16:42:22.0891620Z ##[group]Run actions/cache@v4
+2026-12-11T16:42:22.0891910Z with:
+2026-12-11T16:42:22.0892250Z   path: /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos
+2026-12-11T16:42:22.0893390Z   key: waruhachi/theos-main-a31b50067327f0b2b355b33e34aa393a09673843|waruhachi/sdks-main-a7b81140aa8ce18b6e6a48846d4e63476b1e5709|MrGcGamer/LibGcUniversalDocumentation-master-none|opa334/AltList-main-none
+2026-12-11T16:42:22.0894170Z   enableCrossOsArchive: false
+2026-12-11T16:42:22.0894470Z   fail-on-cache-miss: false
+2026-12-11T16:42:22.0894850Z   lookup-only: false
+2026-12-11T16:42:22.0895200Z   save-always: false
+2026-12-11T16:42:22.0895520Z env:
+2026-12-11T16:42:22.0895940Z   THEOS: /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos
+2026-12-11T16:42:22.0896300Z ##[endgroup]
+2026-12-11T16:42:22.6660420Z (node:1533) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-11T16:42:22.6741150Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-11T16:42:22.8136800Z Cache not found for input keys: waruhachi/theos-main-a31b50067327f0b2b355b33e34aa393a09673843|waruhachi/sdks-main-a7b81140aa8ce18b6e6a48846d4e63476b1e5709|MrGcGamer/LibGcUniversalDocumentation-master-none|opa334/AltList-main-none
+2026-12-11T16:42:22.8187510Z ##[end-action id=__waruhachi_theos-action.theos-cache;outcome=success;conclusion=success;duration_ms=747]
+2026-12-11T16:42:22.8195690Z ##[start-action display=Setup Theos;id=__waruhachi_theos-action.__actions_checkout]
+2026-12-11T16:42:22.8319890Z ##[group]Run actions/checkout@v4
+2026-12-11T16:42:22.8320180Z with:
+2026-12-11T16:42:22.8320440Z   repository: waruhachi/theos
+2026-12-11T16:42:22.8320630Z   ref: main
+2026-12-11T16:42:22.8320880Z   submodules: recursive
+2026-12-11T16:42:22.8321170Z   path: /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos
+2026-12-11T16:42:22.8323330Z   token: ***
+2026-12-11T16:42:22.8323550Z   ssh-strict: true
+2026-12-11T16:42:22.8323710Z   ssh-user: git
+2026-12-11T16:42:22.8323880Z   persist-credentials: true
+2026-12-11T16:42:22.8324060Z   clean: true
+2026-12-11T16:42:22.8324230Z   sparse-checkout-cone-mode: true
+2026-12-11T16:42:22.8324430Z   fetch-depth: 1
+2026-12-11T16:42:22.8324600Z   fetch-tags: false
+2026-12-11T16:42:22.8324760Z   show-progress: true
+2026-12-11T16:42:22.8324950Z   lfs: false
+2026-12-11T16:42:22.8325160Z   set-safe-directory: true
+2026-12-11T16:42:22.8325370Z   allow-unsafe-pr-checkout: false
+2026-12-11T16:42:22.8325620Z env:
+2026-12-11T16:42:22.8325830Z   THEOS: /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos
+2026-12-11T16:42:22.8326180Z ##[endgroup]
+2026-12-11T16:42:22.9714640Z Syncing repository: waruhachi/theos
+2026-12-11T16:42:22.9715400Z ##[group]Getting Git version info
+2026-12-11T16:42:22.9715780Z Working directory is '/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos'
+2026-12-11T16:42:22.9746330Z [command]/opt/homebrew/bin/git version
+2026-12-11T16:42:23.0064800Z git version 2.56.1
+2026-12-11T16:42:23.0091210Z ##[endgroup]
+2026-12-11T16:42:23.0099140Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/b0c377ed-8075-4b30-adaa-f6a21efd58fa/.gitconfig'
+2026-12-11T16:42:23.0110990Z Temporarily overriding HOME='/Users/runner/work/_temp/b0c377ed-8075-4b30-adaa-f6a21efd58fa' before making global git config changes
+2026-12-11T16:42:23.0112690Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-11T16:42:23.0115220Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos
+2026-12-11T16:42:23.0292160Z ##[group]Initializing the repository
+2026-12-11T16:42:23.0296660Z [command]/opt/homebrew/bin/git init /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos
+2026-12-11T16:42:23.0496360Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-11T16:42:23.0496990Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-11T16:42:23.0499380Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-11T16:42:23.0500510Z hint: call:
+2026-12-11T16:42:23.0501170Z hint:
+2026-12-11T16:42:23.0501460Z hint: 	git config --global init.defaultBranch <name>
+2026-12-11T16:42:23.0501710Z hint:
+2026-12-11T16:42:23.0502020Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-11T16:42:23.0502570Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-11T16:42:23.0502940Z hint:
+2026-12-11T16:42:23.0503110Z hint: 	git branch -m <name>
+2026-12-11T16:42:23.0503300Z hint:
+2026-12-11T16:42:23.0503570Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-11T16:42:23.0504300Z Initialized empty Git repository in /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/
+2026-12-11T16:42:23.0515830Z [command]/opt/homebrew/bin/git remote add origin https://github.com/waruhachi/theos
+2026-12-11T16:42:23.0659670Z ##[endgroup]
+2026-12-11T16:42:23.0660570Z ##[group]Disabling automatic garbage collection
+2026-12-11T16:42:23.0667610Z [command]/opt/homebrew/bin/git config --local gc.auto 0
+2026-12-11T16:42:23.0812990Z ##[endgroup]
+2026-12-11T16:42:23.0813770Z ##[group]Setting up auth
+2026-12-11T16:42:23.0820480Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T16:42:23.0961650Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T16:42:23.2700760Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T16:42:23.2780080Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T16:42:23.4371410Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T16:42:23.4453510Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-11T16:42:23.5882260Z [command]/opt/homebrew/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-11T16:42:23.5980740Z ##[endgroup]
+2026-12-11T16:42:23.5983330Z ##[group]Fetching the repository
+2026-12-11T16:42:23.5987900Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +refs/heads/main*:refs/remotes/origin/main* +refs/tags/main*:refs/tags/main*
+2026-12-11T16:42:24.5201020Z From https://github.com/waruhachi/theos
+2026-12-11T16:42:24.5211660Z  * [new branch]      main       -> origin/main
+2026-12-11T16:42:24.5230510Z ##[endgroup]
+2026-12-11T16:42:24.5230880Z ##[group]Determining the checkout info
+2026-12-11T16:42:24.5231230Z [command]/opt/homebrew/bin/git branch --list --remote origin/main
+2026-12-11T16:42:24.5293170Z   origin/main
+2026-12-11T16:42:24.5298650Z ##[endgroup]
+2026-12-11T16:42:24.5308480Z [command]/opt/homebrew/bin/git sparse-checkout disable
+2026-12-11T16:42:24.5447460Z [command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-11T16:42:24.5564330Z ##[group]Checking out the ref
+2026-12-11T16:42:24.5566670Z [command]/opt/homebrew/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-11T16:42:24.5995620Z Switched to a new branch 'main'
+2026-12-11T16:42:24.6005070Z branch 'main' set up to track 'origin/main'.
+2026-12-11T16:42:24.6014500Z ##[endgroup]
+2026-12-11T16:42:24.6014910Z ##[group]Setting up auth for fetching submodules
+2026-12-11T16:42:24.6025290Z [command]/opt/homebrew/bin/git config --global http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-11T16:42:24.6136520Z [command]/opt/homebrew/bin/git config --global --unset-all url.https://github.com/.insteadOf
+2026-12-11T16:42:24.6237280Z [command]/opt/homebrew/bin/git config --global --add url.https://github.com/.insteadOf git@github.com:
+2026-12-11T16:42:24.6321160Z [command]/opt/homebrew/bin/git config --global --add url.https://github.com/.insteadOf org-342702405@github.com:
+2026-12-11T16:42:24.6400060Z ##[endgroup]
+2026-12-11T16:42:24.6400900Z ##[group]Fetching submodules
+2026-12-11T16:42:24.6402580Z [command]/opt/homebrew/bin/git submodule sync --recursive
+2026-12-11T16:42:24.7935390Z [command]/opt/homebrew/bin/git -c protocol.version=2 submodule update --init --force --depth=1 --recursive
+2026-12-11T16:42:24.9215210Z Submodule 'vendor/dm.pl' (https://github.com/theos/dm.pl.git) registered for path 'vendor/dm.pl'
+2026-12-11T16:42:24.9221210Z Submodule 'vendor/include' (https://github.com/roothide/headers.git) registered for path 'vendor/include'
+2026-12-11T16:42:24.9237540Z Submodule 'vendor/lib' (https://github.com/roothide/lib.git) registered for path 'vendor/lib'
+2026-12-11T16:42:24.9256080Z Submodule 'vendor/logos' (https://github.com/theos/logos.git) registered for path 'vendor/logos'
+2026-12-11T16:42:24.9266740Z Submodule 'vendor/nic' (https://github.com/theos/nic.git) registered for path 'vendor/nic'
+2026-12-11T16:42:24.9271940Z Submodule 'vendor/orion' (https://github.com/theos/orion.git) registered for path 'vendor/orion'
+2026-12-11T16:42:24.9279740Z Submodule 'vendor/swift-support' (https://github.com/theos/swift-support.git) registered for path 'vendor/swift-support'
+2026-12-11T16:42:24.9283360Z Submodule 'vendor/templates' (https://github.com/theos/templates.git) registered for path 'vendor/templates'
+2026-12-11T16:42:24.9458570Z Cloning into '/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/vendor/dm.pl'...
+2026-12-11T16:42:25.6487380Z Cloning into '/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/vendor/include'...
+2026-12-11T16:42:26.5136880Z Cloning into '/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/vendor/lib'...
+2026-12-11T16:42:27.3923180Z Cloning into '/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/vendor/logos'...
+2026-12-11T16:42:28.2881450Z Cloning into '/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/vendor/nic'...
+2026-12-11T16:42:28.9881380Z Cloning into '/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/vendor/orion'...
+2026-12-11T16:42:30.0207430Z Cloning into '/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/vendor/swift-support'...
+2026-12-11T16:42:30.7826680Z Cloning into '/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/vendor/templates'...
+2026-12-11T16:42:31.5578910Z Submodule path 'vendor/dm.pl': checked out 'd9a3b72e274226dd2823c0a7c1d6d05099f4f51c'
+2026-12-11T16:42:31.7610510Z Submodule path 'vendor/include': checked out 'e1132e2bbc3ca15c50e2311bcd349cb7353409e1'
+2026-12-11T16:42:31.8606710Z Submodule path 'vendor/lib': checked out '85e9b5b8aff11bbefc59525c64c8f55149926e56'
+2026-12-11T16:42:31.9205970Z Submodule path 'vendor/logos': checked out '365a4e7028234e90bc2cbc724e5c87607130d3b3'
+2026-12-11T16:42:31.9672820Z Submodule path 'vendor/nic': checked out '4e7adcbeac2e4636b91e2f76341adfe4c4d0ceec'
+2026-12-11T16:42:32.0338820Z Submodule path 'vendor/orion': checked out '762159dc214d5aafa2edfc7554c659fc3c658b5b'
+2026-12-11T16:42:32.0427310Z Submodule 'fishhook' (https://github.com/facebook/fishhook.git) registered for path 'vendor/orion/fishhook'
+2026-12-11T16:42:32.0581880Z Cloning into '/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/vendor/orion/fishhook'...
+2026-12-11T16:42:32.7111740Z Submodule path 'vendor/orion/fishhook': checked out 'aadc161ac3b80db07a9908851839a17ba63a9eb1'
+2026-12-11T16:42:32.7534270Z Submodule path 'vendor/swift-support': checked out '4cf59ff04cdb2ceb27ea2228753e0497297b6182'
+2026-12-11T16:42:32.8147980Z Submodule path 'vendor/templates': checked out '6c3944e281c4726f1383755d0fbb642840312d28'
+2026-12-11T16:42:32.8282550Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local gc.auto 0
+2026-12-11T16:42:32.9281170Z Entering 'vendor/dm.pl'
+2026-12-11T16:42:32.9466070Z Entering 'vendor/include'
+2026-12-11T16:42:32.9642250Z Entering 'vendor/lib'
+2026-12-11T16:42:32.9829990Z Entering 'vendor/logos'
+2026-12-11T16:42:33.0085050Z Entering 'vendor/nic'
+2026-12-11T16:42:33.0275680Z Entering 'vendor/orion'
+2026-12-11T16:42:33.0481610Z Entering 'vendor/orion/fishhook'
+2026-12-11T16:42:33.0702500Z Entering 'vendor/swift-support'
+2026-12-11T16:42:33.0936730Z Entering 'vendor/templates'
+2026-12-11T16:42:33.1144580Z ##[endgroup]
+2026-12-11T16:42:33.1145790Z ##[group]Persisting credentials for submodules
+2026-12-11T16:42:33.1158550Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'url\.https\:\/\/github\.com\/\.insteadOf' && git config --local --unset-all 'url.https://github.com/.insteadOf' || :"
+2026-12-11T16:42:33.2336890Z Entering 'vendor/dm.pl'
+2026-12-11T16:42:33.2641530Z Entering 'vendor/include'
+2026-12-11T16:42:33.2984310Z Entering 'vendor/lib'
+2026-12-11T16:42:33.3353770Z Entering 'vendor/logos'
+2026-12-11T16:42:33.3761180Z Entering 'vendor/nic'
+2026-12-11T16:42:33.4118410Z Entering 'vendor/orion'
+2026-12-11T16:42:33.4393690Z Entering 'vendor/orion/fishhook'
+2026-12-11T16:42:33.4652070Z Entering 'vendor/swift-support'
+2026-12-11T16:42:33.5023710Z Entering 'vendor/templates'
+2026-12-11T16:42:33.5375450Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local 'http.https://github.com/.extraheader' 'AUTHORIZATION: basic ***' && git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-11T16:42:33.7087540Z Entering 'vendor/dm.pl'
+2026-12-11T16:42:33.7576770Z file:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/dm.pl/config	remote.origin.url
+2026-12-11T16:42:33.7683740Z Entering 'vendor/include'
+2026-12-11T16:42:33.8097570Z file:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/include/config	remote.origin.url
+2026-12-11T16:42:33.8184700Z Entering 'vendor/lib'
+2026-12-11T16:42:33.8449710Z file:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/lib/config	remote.origin.url
+2026-12-11T16:42:33.8552330Z Entering 'vendor/logos'
+2026-12-11T16:42:33.8817440Z file:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/logos/config	remote.origin.url
+2026-12-11T16:42:33.8893790Z Entering 'vendor/nic'
+2026-12-11T16:42:33.9196840Z file:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/nic/config	remote.origin.url
+2026-12-11T16:42:33.9288230Z Entering 'vendor/orion'
+2026-12-11T16:42:33.9542810Z file:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/orion/config	remote.origin.url
+2026-12-11T16:42:33.9622320Z Entering 'vendor/orion/fishhook'
+2026-12-11T16:42:33.9874380Z file:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/orion/modules/fishhook/config	remote.origin.url
+2026-12-11T16:42:33.9962710Z Entering 'vendor/swift-support'
+2026-12-11T16:42:34.0202880Z file:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/swift-support/config	remote.origin.url
+2026-12-11T16:42:34.0314610Z Entering 'vendor/templates'
+2026-12-11T16:42:34.0585820Z file:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/templates/config	remote.origin.url
+2026-12-11T16:42:34.0758350Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --add 'url.https://github.com/.insteadOf' 'git@github.com:'
+2026-12-11T16:42:34.1868340Z Entering 'vendor/dm.pl'
+2026-12-11T16:42:34.2067930Z Entering 'vendor/include'
+2026-12-11T16:42:34.2321930Z Entering 'vendor/lib'
+2026-12-11T16:42:34.2555140Z Entering 'vendor/logos'
+2026-12-11T16:42:34.2790530Z Entering 'vendor/nic'
+2026-12-11T16:42:34.3288690Z Entering 'vendor/orion'
+2026-12-11T16:42:34.3497320Z Entering 'vendor/orion/fishhook'
+2026-12-11T16:42:34.3707640Z Entering 'vendor/swift-support'
+2026-12-11T16:42:34.3919670Z Entering 'vendor/templates'
+2026-12-11T16:42:34.4141900Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --add 'url.https://github.com/.insteadOf' 'org-342702405@github.com:'
+2026-12-11T16:42:34.5637330Z Entering 'vendor/dm.pl'
+2026-12-11T16:42:34.6010280Z Entering 'vendor/include'
+2026-12-11T16:42:34.6280560Z Entering 'vendor/lib'
+2026-12-11T16:42:34.6582200Z Entering 'vendor/logos'
+2026-12-11T16:42:34.6780580Z Entering 'vendor/nic'
+2026-12-11T16:42:34.6982710Z Entering 'vendor/orion'
+2026-12-11T16:42:34.7247780Z Entering 'vendor/orion/fishhook'
+2026-12-11T16:42:34.7498750Z Entering 'vendor/swift-support'
+2026-12-11T16:42:34.7726090Z Entering 'vendor/templates'
+2026-12-11T16:42:34.7931190Z ##[endgroup]
+2026-12-11T16:42:34.8096770Z [command]/opt/homebrew/bin/git log -1 --format=%H
+2026-12-11T16:42:34.8201340Z a31b50067327f0b2b355b33e34aa393a09673843
+2026-12-11T16:42:34.8489040Z ##[end-action id=__waruhachi_theos-action.__actions_checkout;outcome=success;conclusion=success;duration_ms=12028]
+2026-12-11T16:42:34.8498330Z ##[start-action display=Setup SDKs;id=__waruhachi_theos-action.__actions_checkout_2]
+2026-12-11T16:42:34.8610320Z ##[group]Run actions/checkout@v4
+2026-12-11T16:42:34.8610560Z with:
+2026-12-11T16:42:34.8610870Z   repository: waruhachi/sdks
+2026-12-11T16:42:34.8611110Z   ref: main
+2026-12-11T16:42:34.8611380Z   submodules: recursive
+2026-12-11T16:42:34.8611740Z   path: /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/sdks
+2026-12-11T16:42:34.8614630Z   token: ***
+2026-12-11T16:42:34.8614940Z   ssh-strict: true
+2026-12-11T16:42:34.8615130Z   ssh-user: git
+2026-12-11T16:42:34.8615420Z   persist-credentials: true
+2026-12-11T16:42:34.8615630Z   clean: true
+2026-12-11T16:42:34.8615900Z   sparse-checkout-cone-mode: true
+2026-12-11T16:42:34.8616160Z   fetch-depth: 1
+2026-12-11T16:42:34.8616430Z   fetch-tags: false
+2026-12-11T16:42:34.8616750Z   show-progress: true
+2026-12-11T16:42:34.8616960Z   lfs: false
+2026-12-11T16:42:34.8617210Z   set-safe-directory: true
+2026-12-11T16:42:34.8617470Z   allow-unsafe-pr-checkout: false
+2026-12-11T16:42:34.8617770Z env:
+2026-12-11T16:42:34.8618010Z   THEOS: /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos
+2026-12-11T16:42:34.8618390Z ##[endgroup]
+2026-12-11T16:42:35.0799140Z Syncing repository: waruhachi/sdks
+2026-12-11T16:42:35.0799640Z ##[group]Getting Git version info
+2026-12-11T16:42:35.0799990Z Working directory is '/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/sdks'
+2026-12-11T16:42:35.0827120Z [command]/opt/homebrew/bin/git version
+2026-12-11T16:42:35.0946450Z git version 2.56.1
+2026-12-11T16:42:35.0976620Z ##[endgroup]
+2026-12-11T16:42:35.0995120Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/77f17b54-15cf-43da-86f0-25ae1b9a4a67/.gitconfig'
+2026-12-11T16:42:35.1008490Z Temporarily overriding HOME='/Users/runner/work/_temp/77f17b54-15cf-43da-86f0-25ae1b9a4a67' before making global git config changes
+2026-12-11T16:42:35.1010370Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-11T16:42:35.1018150Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/sdks
+2026-12-11T16:42:35.1210520Z Deleting the contents of '/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/sdks'
+2026-12-11T16:42:35.1228030Z ##[group]Initializing the repository
+2026-12-11T16:42:35.1229510Z [command]/opt/homebrew/bin/git init /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/sdks
+2026-12-11T16:42:35.1346720Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-11T16:42:35.1350890Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-11T16:42:35.1353690Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-11T16:42:35.1354820Z hint: call:
+2026-12-11T16:42:35.1355460Z hint:
+2026-12-11T16:42:35.1356110Z hint: 	git config --global init.defaultBranch <name>
+2026-12-11T16:42:35.1356890Z hint:
+2026-12-11T16:42:35.1357630Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-11T16:42:35.1358780Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-11T16:42:35.1359720Z hint:
+2026-12-11T16:42:35.1360590Z hint: 	git branch -m <name>
+2026-12-11T16:42:35.1362390Z hint:
+2026-12-11T16:42:35.1362880Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-11T16:42:35.1363530Z Initialized empty Git repository in /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/sdks/.git/
+2026-12-11T16:42:35.1364760Z [command]/opt/homebrew/bin/git remote add origin https://github.com/waruhachi/sdks
+2026-12-11T16:42:35.1443490Z ##[endgroup]
+2026-12-11T16:42:35.1444610Z ##[group]Disabling automatic garbage collection
+2026-12-11T16:42:35.1448210Z [command]/opt/homebrew/bin/git config --local gc.auto 0
+2026-12-11T16:42:35.1584500Z ##[endgroup]
+2026-12-11T16:42:35.1585540Z ##[group]Setting up auth
+2026-12-11T16:42:35.1590800Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T16:42:35.1710720Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T16:42:35.2899050Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T16:42:35.3000620Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T16:42:35.4494010Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T16:42:35.4576820Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-11T16:42:35.5818350Z [command]/opt/homebrew/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-11T16:42:35.6108220Z ##[endgroup]
+2026-12-11T16:42:35.6109790Z ##[group]Fetching the repository
+2026-12-11T16:42:35.6119980Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +refs/heads/main*:refs/remotes/origin/main* +refs/tags/main*:refs/tags/main*
+2026-12-11T16:42:54.1249200Z From https://github.com/waruhachi/sdks
+2026-12-11T16:42:54.1251300Z  * [new branch]        main       -> origin/main
+2026-12-11T16:42:54.1269230Z ##[endgroup]
+2026-12-11T16:42:54.1270870Z ##[group]Determining the checkout info
+2026-12-11T16:42:54.1311980Z [command]/opt/homebrew/bin/git branch --list --remote origin/main
+2026-12-11T16:42:54.1493730Z   origin/main
+2026-12-11T16:42:54.1502150Z ##[endgroup]
+2026-12-11T16:42:54.1549850Z [command]/opt/homebrew/bin/git sparse-checkout disable
+2026-12-11T16:42:54.1659420Z [command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-11T16:42:54.1836790Z ##[group]Checking out the ref
+2026-12-11T16:42:54.1840380Z [command]/opt/homebrew/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-11T16:42:55.3436120Z Updating files:   6% (3886/56286)
+2026-12-11T16:42:55.4536630Z Updating files:   7% (3941/56286)
+2026-12-11T16:42:55.6376260Z Updating files:   8% (4503/56286)
+2026-12-11T16:42:55.8221820Z Updating files:   9% (5066/56286)
+2026-12-11T16:42:55.9457280Z Updating files:  10% (5629/56286)
+2026-12-11T16:42:56.0966880Z Updating files:  11% (6192/56286)
+2026-12-11T16:42:56.2157500Z Updating files:  12% (6755/56286)
+2026-12-11T16:42:56.2803240Z Updating files:  13% (7318/56286)
+2026-12-11T16:42:56.3773910Z Updating files:  13% (7380/56286)
+2026-12-11T16:42:56.5703970Z Updating files:  14% (7881/56286)
+2026-12-11T16:42:56.7147830Z Updating files:  15% (8443/56286)
+2026-12-11T16:42:56.8725870Z Updating files:  16% (9006/56286)
+2026-12-11T16:42:56.9875710Z Updating files:  17% (9569/56286)
+2026-12-11T16:42:57.1121840Z Updating files:  18% (10132/56286)
+2026-12-11T16:42:57.2570310Z Updating files:  19% (10695/56286)
+2026-12-11T16:42:57.2655290Z Updating files:  20% (11258/56286)
+2026-12-11T16:42:57.4279830Z Updating files:  20% (11309/56286)
+2026-12-11T16:42:57.7197590Z Updating files:  21% (11821/56286)
+2026-12-11T16:42:57.8363820Z Updating files:  22% (12383/56286)
+2026-12-11T16:42:57.9954320Z Updating files:  23% (12946/56286)
+2026-12-11T16:42:58.2436710Z Updating files:  24% (13509/56286)
+2026-12-11T16:42:58.2657560Z Updating files:  25% (14072/56286)
+2026-12-11T16:42:58.3844180Z Updating files:  25% (14168/56286)
+2026-12-11T16:42:58.5256800Z Updating files:  26% (14635/56286)
+2026-12-11T16:42:58.6485110Z Updating files:  27% (15198/56286)
+2026-12-11T16:42:58.7814510Z Updating files:  28% (15761/56286)
+2026-12-11T16:42:59.0012970Z Updating files:  29% (16323/56286)
+2026-12-11T16:42:59.2055420Z Updating files:  30% (16886/56286)
+2026-12-11T16:42:59.2661290Z Updating files:  31% (17449/56286)
+2026-12-11T16:42:59.3086580Z Updating files:  31% (17780/56286)
+2026-12-11T16:42:59.4403820Z Updating files:  32% (18012/56286)
+2026-12-11T16:42:59.6633820Z Updating files:  33% (18575/56286)
+2026-12-11T16:42:59.8045230Z Updating files:  34% (19138/56286)
+2026-12-11T16:42:59.9085130Z Updating files:  35% (19701/56286)
+2026-12-11T16:43:00.0543130Z Updating files:  36% (20263/56286)
+2026-12-11T16:43:00.2107250Z Updating files:  37% (20826/56286)
+2026-12-11T16:43:00.2675000Z Updating files:  38% (21389/56286)
+2026-12-11T16:43:00.3901920Z Updating files:  38% (21586/56286)
+2026-12-11T16:43:00.9302030Z Updating files:  39% (21952/56286)
+2026-12-11T16:43:01.1125570Z Updating files:  40% (22515/56286)
+2026-12-11T16:43:01.2344260Z Updating files:  41% (23078/56286)
+2026-12-11T16:43:01.2659300Z Updating files:  42% (23641/56286)
+2026-12-11T16:43:01.3662740Z Updating files:  42% (23783/56286)
+2026-12-11T16:43:01.4555670Z Updating files:  43% (24203/56286)
+2026-12-11T16:43:01.5356960Z Updating files:  44% (24766/56286)
+2026-12-11T16:43:01.6478430Z Updating files:  45% (25329/56286)
+2026-12-11T16:43:01.7558510Z Updating files:  46% (25892/56286)
+2026-12-11T16:43:01.8751220Z Updating files:  47% (26455/56286)
+2026-12-11T16:43:02.0337170Z Updating files:  48% (27018/56286)
+2026-12-11T16:43:02.2214830Z Updating files:  49% (27581/56286)
+2026-12-11T16:43:02.2721080Z Updating files:  50% (28143/56286)
+2026-12-11T16:43:02.3806920Z Updating files:  50% (28231/56286)
+2026-12-11T16:43:02.5346100Z Updating files:  51% (28706/56286)
+2026-12-11T16:43:02.6454940Z Updating files:  52% (29269/56286)
+2026-12-11T16:43:02.7503840Z Updating files:  53% (29832/56286)
+2026-12-11T16:43:02.8607440Z Updating files:  54% (30395/56286)
+2026-12-11T16:43:03.0390030Z Updating files:  55% (30958/56286)
+2026-12-11T16:43:03.2339290Z Updating files:  56% (31521/56286)
+2026-12-11T16:43:03.2656840Z Updating files:  57% (32084/56286)
+2026-12-11T16:43:03.3380600Z Updating files:  57% (32244/56286)
+2026-12-11T16:43:03.5368570Z Updating files:  58% (32646/56286)
+2026-12-11T16:43:03.8723600Z Updating files:  59% (33209/56286)
+2026-12-11T16:43:04.0206850Z Updating files:  60% (33772/56286)
+2026-12-11T16:43:04.1516080Z Updating files:  61% (34335/56286)
+2026-12-11T16:43:04.2655380Z Updating files:  62% (34898/56286)
+2026-12-11T16:43:04.2825190Z Updating files:  62% (35322/56286)
+2026-12-11T16:43:04.5883840Z Updating files:  63% (35461/56286)
+2026-12-11T16:43:04.7791090Z Updating files:  64% (36024/56286)
+2026-12-11T16:43:04.9536160Z Updating files:  65% (36586/56286)
+2026-12-11T16:43:05.1524130Z Updating files:  66% (37149/56286)
+2026-12-11T16:43:05.2659540Z Updating files:  67% (37712/56286)
+2026-12-11T16:43:05.3424470Z Updating files:  67% (38135/56286)
+2026-12-11T16:43:05.4995990Z Updating files:  68% (38275/56286)
+2026-12-11T16:43:05.6801570Z Updating files:  69% (38838/56286)
+2026-12-11T16:43:05.8484940Z Updating files:  70% (39401/56286)
+2026-12-11T16:43:06.0518310Z Updating files:  71% (39964/56286)
+2026-12-11T16:43:06.2677140Z Updating files:  72% (40526/56286)
+2026-12-11T16:43:06.2965720Z Updating files:  72% (41024/56286)
+2026-12-11T16:43:06.6062550Z Updating files:  73% (41089/56286)
+2026-12-11T16:43:06.7531810Z Updating files:  74% (41652/56286)
+2026-12-11T16:43:06.9065190Z Updating files:  75% (42215/56286)
+2026-12-11T16:43:07.0348610Z Updating files:  76% (42778/56286)
+2026-12-11T16:43:07.1980210Z Updating files:  77% (43341/56286)
+2026-12-11T16:43:07.2655770Z Updating files:  78% (43904/56286)
+2026-12-11T16:43:07.3167440Z Updating files:  78% (44255/56286)
+2026-12-11T16:43:07.4496990Z Updating files:  79% (44466/56286)
+2026-12-11T16:43:07.5753620Z Updating files:  80% (45029/56286)
+2026-12-11T16:43:07.6813770Z Updating files:  81% (45592/56286)
+2026-12-11T16:43:07.7982410Z Updating files:  82% (46155/56286)
+2026-12-11T16:43:07.8955980Z Updating files:  83% (46718/56286)
+2026-12-11T16:43:07.9911340Z Updating files:  84% (47281/56286)
+2026-12-11T16:43:08.0988730Z Updating files:  85% (47844/56286)
+2026-12-11T16:43:08.2327110Z Updating files:  86% (48406/56286)
+2026-12-11T16:43:08.2666390Z Updating files:  87% (48969/56286)
+2026-12-11T16:43:08.4229170Z Updating files:  87% (49107/56286)
+2026-12-11T16:43:08.6584130Z Updating files:  88% (49532/56286)
+2026-12-11T16:43:08.8173630Z Updating files:  89% (50095/56286)
+2026-12-11T16:43:08.9477600Z Updating files:  90% (50658/56286)
+2026-12-11T16:43:09.1244970Z Updating files:  91% (51221/56286)
+2026-12-11T16:43:09.2656180Z Updating files:  92% (51784/56286)
+2026-12-11T16:43:09.2941850Z Updating files:  92% (52278/56286)
+2026-12-11T16:43:09.5783180Z Updating files:  93% (52346/56286)
+2026-12-11T16:43:09.7658350Z Updating files:  94% (52909/56286)
+2026-12-11T16:43:09.9397670Z Updating files:  95% (53472/56286)
+2026-12-11T16:43:10.1814650Z Updating files:  96% (54035/56286)
+2026-12-11T16:43:10.2647010Z Updating files:  97% (54598/56286)
+2026-12-11T16:43:10.4877430Z Updating files:  97% (54743/56286)
+2026-12-11T16:43:10.6076120Z Updating files:  98% (55161/56286)
+2026-12-11T16:43:10.7969940Z Updating files:  99% (55724/56286)
+2026-12-11T16:43:10.7971530Z Updating files: 100% (56286/56286)
+2026-12-11T16:43:10.7972940Z Updating files: 100% (56286/56286), done.
+2026-12-11T16:43:10.9310790Z Switched to a new branch 'main'
+2026-12-11T16:43:10.9320230Z branch 'main' set up to track 'origin/main'.
+2026-12-11T16:43:10.9516490Z ##[endgroup]
+2026-12-11T16:43:10.9517370Z ##[group]Setting up auth for fetching submodules
+2026-12-11T16:43:10.9545130Z [command]/opt/homebrew/bin/git config --global http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-11T16:43:10.9765280Z [command]/opt/homebrew/bin/git config --global --unset-all url.https://github.com/.insteadOf
+2026-12-11T16:43:10.9850270Z [command]/opt/homebrew/bin/git config --global --add url.https://github.com/.insteadOf git@github.com:
+2026-12-11T16:43:10.9935190Z [command]/opt/homebrew/bin/git config --global --add url.https://github.com/.insteadOf org-342702405@github.com:
+2026-12-11T16:43:11.0020770Z ##[endgroup]
+2026-12-11T16:43:11.0022440Z ##[group]Fetching submodules
+2026-12-11T16:43:11.0023600Z [command]/opt/homebrew/bin/git submodule sync --recursive
+2026-12-11T16:43:11.1461460Z [command]/opt/homebrew/bin/git -c protocol.version=2 submodule update --init --force --depth=1 --recursive
+2026-12-11T16:43:11.3833540Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local gc.auto 0
+2026-12-11T16:43:11.5330300Z ##[endgroup]
+2026-12-11T16:43:11.5432080Z ##[group]Persisting credentials for submodules
+2026-12-11T16:43:11.5538930Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'url\.https\:\/\/github\.com\/\.insteadOf' && git config --local --unset-all 'url.https://github.com/.insteadOf' || :"
+2026-12-11T16:43:11.6538120Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local 'http.https://github.com/.extraheader' 'AUTHORIZATION: basic ***' && git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-11T16:43:11.8618590Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --add 'url.https://github.com/.insteadOf' 'git@github.com:'
+2026-12-11T16:43:11.9897380Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --add 'url.https://github.com/.insteadOf' 'org-342702405@github.com:'
+2026-12-11T16:43:12.1042900Z ##[endgroup]
+2026-12-11T16:43:12.1338310Z [command]/opt/homebrew/bin/git log -1 --format=%H
+2026-12-11T16:43:12.1342930Z a7b81140aa8ce18b6e6a48846d4e63476b1e5709
+2026-12-11T16:43:12.1495870Z ##[end-action id=__waruhachi_theos-action.__actions_checkout_2;outcome=success;conclusion=success;duration_ms=37299]
+2026-12-11T16:43:12.1503790Z ##[start-action display=Setup RemoteLog;id=__waruhachi_theos-action.__actions_checkout_3]
+2026-12-11T16:43:12.1548640Z ##[end-action id=__waruhachi_theos-action.__actions_checkout_3;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-11T16:43:12.1551450Z ##[start-action display=Install RemoteLog;id=__waruhachi_theos-action.__run_3]
+2026-12-11T16:43:12.1558860Z ##[end-action id=__waruhachi_theos-action.__run_3;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-11T16:43:12.1560880Z ##[start-action display=Setup LibGcUniversal;id=__waruhachi_theos-action.__actions_checkout_4]
+2026-12-11T16:43:12.1567180Z ##[end-action id=__waruhachi_theos-action.__actions_checkout_4;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-11T16:43:12.1569470Z ##[start-action display=Install LibGcUniversal;id=__waruhachi_theos-action.__run_4]
+2026-12-11T16:43:12.1575390Z ##[end-action id=__waruhachi_theos-action.__run_4;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-11T16:43:12.1577610Z ##[start-action display=Setup AltList;id=__waruhachi_theos-action.__actions_checkout_5]
+2026-12-11T16:43:12.1583270Z ##[end-action id=__waruhachi_theos-action.__actions_checkout_5;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-11T16:43:12.1585420Z ##[start-action display=Install AltList;id=__waruhachi_theos-action.__run_5]
+2026-12-11T16:43:12.1590560Z ##[end-action id=__waruhachi_theos-action.__run_5;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-11T16:43:12.1592810Z ##[start-action display=Setup Comet;id=__waruhachi_theos-action.__actions_checkout_6]
+2026-12-11T16:43:12.1598030Z ##[end-action id=__waruhachi_theos-action.__actions_checkout_6;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-11T16:43:12.1599760Z ##[start-action display=Install Comet;id=__waruhachi_theos-action.__run_6]
+2026-12-11T16:43:12.1603330Z ##[end-action id=__waruhachi_theos-action.__run_6;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-11T16:43:12.1605160Z ##[start-action display=Setup Orion;id=__waruhachi_theos-action.__actions_checkout_7]
+2026-12-11T16:43:12.1608750Z ##[end-action id=__waruhachi_theos-action.__actions_checkout_7;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-11T16:43:12.1611270Z ##[start-action display=Install Orion;id=__waruhachi_theos-action.__run_7]
+2026-12-11T16:43:12.1614830Z ##[end-action id=__waruhachi_theos-action.__run_7;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-11T16:43:12.1616150Z ##[start-action display=Update Theos;id=__waruhachi_theos-action.__run_8]
+2026-12-11T16:43:12.1627040Z ##[end-action id=__waruhachi_theos-action.__run_8;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-11T16:43:12.1682920Z ##[group]Run make clean package FINALPACKAGE=1
+2026-12-11T16:43:12.1683300Z [36;1mmake clean package FINALPACKAGE=1[0m
+2026-12-11T16:43:12.3909070Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-11T16:43:12.3909920Z env:
+2026-12-11T16:43:12.3910150Z   THEOS: /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos
+2026-12-11T16:43:12.3910600Z ##[endgroup]
+2026-12-11T16:43:22.1276450Z [0;36m==> [1;39mCleaning…[m
+2026-12-11T16:43:22.3278640Z [1;31m> [1;3;39mMaking all for tweak SuperVolume…[m
+2026-12-11T16:43:25.0936270Z [0;31m==> [1;39mPreprocessing SRC/Tweak.xm…[m
+2026-12-11T16:43:25.0938970Z [0;31m==> [1;39mPreprocessing SRC/Tweak.xm…[m
+2026-12-11T16:43:27.2052880Z [1mSRC/SVHUD.m:70:38: [0m[0;1;31merror: [0m[1mtoo many arguments to function call, expected 0, have 4[0m
+2026-12-11T16:43:27.2055100Z [0;32m==> [1;39mCompiling SRC/SVHUD.m (arm64)…[m
+2026-12-11T16:43:27.2162090Z    70 |         BOOL ok = (BOOL)objc_msgSend(shared, getSel, &vol, @"Audio/Video");[0m
+2026-12-11T16:43:27.2163000Z rm /Users/runner/work/SuperVolume-Re/SuperVolume-Re/.theos/obj/arm64/SRC/Tweak.xm.mm
+2026-12-11T16:43:27.2258750Z       | [0;1;32m                        ~~~~~~~~~~~~ ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026-12-11T16:43:27.2260600Z [0;32m==> [1;39mCompiling SRC/SVHUD.m (arm64e)…[m
+2026-12-11T16:43:27.2348150Z [0m[1m/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/sdks/iPhoneOS16.5.sdk/usr/include/objc/message.h:59:1: [0m[0;1;36mnote: [0m'objc_msgSend' declared here[0m
+2026-12-11T16:43:27.2349250Z    59 | objc_msgSend(void /* id self, SEL op, ... */ )[0m
+2026-12-11T16:43:27.2349750Z       | [0;1;32m^
+2026-12-11T16:43:27.2350280Z [0m1 error generated.
+2026-12-11T16:43:27.2351360Z make[3]: *** [/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/makefiles/instance/rules.mk:308: /Users/runner/work/SuperVolume-Re/SuperVolume-Re/.theos/obj/arm64/SRC/SVHUD.m.c98e25db.o] Error 1
+2026-12-11T16:43:27.2353020Z make[2]: *** [/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/makefiles/instance/library.mk:52: /Users/runner/work/SuperVolume-Re/SuperVolume-Re/.theos/obj/arm64/SuperVolume.dylib] Error 2
+2026-12-11T16:43:27.2354040Z make[2]: *** Waiting for unfinished jobs....
+2026-12-11T16:43:27.2354760Z [1mSRC/SVHUD.m:70:38: [0m[0;1;31merror: [0m[1mtoo many arguments to function call, expected 0, have 4[0m
+2026-12-11T16:43:27.2355650Z    70 |         BOOL ok = (BOOL)objc_msgSend(shared, getSel, &vol, @"Audio/Video");[0m
+2026-12-11T16:43:27.2374370Z       | [0;1;32m                        ~~~~~~~~~~~~ ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026-12-11T16:43:27.2476530Z [0m[1m/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/sdks/iPhoneOS16.5.sdk/usr/include/objc/message.h:59:1: [0m[0;1;36mnote: [0m'objc_msgSend' declared here[0m
+2026-12-11T16:43:27.2506840Z    59 | objc_msgSend(void /* id self, SEL op, ... */ )[0m
+2026-12-11T16:43:27.2507680Z       | [0;1;32m^
+2026-12-11T16:43:27.2508100Z [0m1 error generated.
+2026-12-11T16:43:27.2511170Z make[3]: *** [/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/makefiles/instance/rules.mk:308: /Users/runner/work/SuperVolume-Re/SuperVolume-Re/.theos/obj/arm64e/SRC/SVHUD.m.514654d6.o] Error 1
+2026-12-11T16:43:27.2512740Z make[3]: *** Waiting for unfinished jobs....
+2026-12-11T16:43:27.8456390Z [1mSRC/AudioHooks.m:310:33: [0m[0;1;35mwarning: [0m[1mpassing 'int64_t *' (aka 'long long *') to parameter of type 'uint64_t *' (aka 'unsigned long long *') converts between pointers to integer types with different sign [-Wpointer-sign][0m
+2026-12-11T16:43:27.8458620Z [0;32m==> [1;39mCompiling SRC/AudioHooks.m (arm64e)…[m
+2026-12-11T16:43:27.8462080Z   310 |     if (notify_get_state(token, (int64_t *)&state) != 0 || !((state >> 63) & 1)) return;[0m
+2026-12-11T16:43:27.8463470Z       | [0;1;32m                                ^~~~~~~~~~~~~~~~~
+2026-12-11T16:43:27.8466040Z [0m[1m/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/sdks/iPhoneOS16.5.sdk/usr/include/notify.h:323:58: [0m[0;1;36mnote: [0mpassing argument to parameter 'state64' here[0m
+2026-12-11T16:43:27.8468150Z   323 | OS_EXPORT uint32_t notify_get_state(int token, uint64_t *state64)[0m
+2026-12-11T16:43:27.8469110Z       | [0;1;32m                                                         ^
+2026-12-11T16:43:27.8471860Z [0m[1mSRC/AudioHooks.m:713:19: [0m[0;1;31merror: [0m[1mcall to undeclared function '_SVOutputStrategyChanged'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration][0m
+2026-12-11T16:43:27.8473120Z   713 |         if (!was) _SVOutputStrategyChanged();[0m
+2026-12-11T16:43:27.8473980Z       | [0;1;32m                  ^
+2026-12-11T16:43:27.8475240Z [0m[1mSRC/AudioHooks.m:798:13: [0m[0;1;31merror: [0m[1mstatic declaration of '_SVOutputStrategyChanged' follows non-static declaration[0m
+2026-12-11T16:43:27.8476810Z   798 | static void _SVOutputStrategyChanged(void) {[0m
+2026-12-11T16:43:27.8477480Z       | [0;1;32m            ^
+2026-12-11T16:43:27.8478740Z [0m[1mSRC/AudioHooks.m:713:19: [0m[0;1;36mnote: [0mprevious implicit declaration is here[0m
+2026-12-11T16:43:27.8482120Z   713 |         if (!was) _SVOutputStrategyChanged();[0m
+2026-12-11T16:43:27.8483770Z       | [0;1;32m                  ^
+2026-12-11T16:43:27.8485750Z [0m[1mSRC/AudioHooks.m:823:17: [0m[0;1;31merror: [0m[1mcall to undeclared function 'MSHookFunction'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration][0m
+2026-12-11T16:43:27.8487470Z   823 |         if (fn) MSHookFunction(fn, hooks[i].repl, hooks[i].orig);[0m
+2026-12-11T16:43:27.8488720Z       | [0;1;32m                ^
+2026-12-11T16:43:27.8490110Z [0m[1mSRC/AudioHooks.m:837:12: [0m[0;1;31merror: [0m[1muse of undeclared identifier 'UIApplication'[0m
+2026-12-11T16:43:27.8491450Z   837 |         && UIApplication.sharedApplication.applicationState != UIApplicationStateActive) {[0m
+2026-12-11T16:43:27.8492800Z       | [0;1;32m           ^~~~~~~~~~~~~
+2026-12-11T16:43:27.8494140Z [0m[1mSRC/AudioHooks.m:837:64: [0m[0;1;31merror: [0m[1muse of undeclared identifier 'UIApplicationStateActive'[0m
+2026-12-11T16:43:27.8495050Z   837 |         && UIApplication.sharedApplication.applicationState != UIApplicationStateActive) {[0m
+2026-12-11T16:43:27.8496250Z       | [0;1;32m                                                               ^~~~~~~~~~~~~~~~~~~~~~~~
+2026-12-11T16:43:27.8497450Z [0m[1mSRC/AudioHooks.m:840:5: [0m[0;1;31merror: [0m[1muse of undeclared identifier 'UIWindow'[0m
+2026-12-11T16:43:27.8498500Z   840 |     UIWindow *key = nil;[0m
+2026-12-11T16:43:27.8498970Z       | [0;1;32m    ^~~~~~~~
+2026-12-11T16:43:27.8500410Z [0m[1mSRC/AudioHooks.m:840:15: [0m[0;1;31merror: [0m[1muse of undeclared identifier 'key'[0m
+2026-12-11T16:43:27.8501880Z   840 |     UIWindow *key = nil;[0m
+2026-12-11T16:43:27.8503050Z       | [0;1;32m              ^~~
+2026-12-11T16:43:27.8503830Z [0m[1mSRC/AudioHooks.m:841:10: [0m[0;1;31merror: [0m[1muse of undeclared identifier 'UIScene'[0m
+2026-12-11T16:43:27.8505260Z   841 |     for (UIScene *s in UIApplication.sharedApplication.connectedScenes) {[0m
+2026-12-11T16:43:27.8506830Z       | [0;1;32m         ^~~~~~~
+2026-12-11T16:43:27.8507750Z [0m[1mSRC/AudioHooks.m:841:19: [0m[0;1;31merror: [0m[1muse of undeclared identifier 's'[0m
+2026-12-11T16:43:27.8508600Z   841 |     for (UIScene *s in UIApplication.sharedApplication.connectedScenes) {[0m
+2026-12-11T16:43:27.8509260Z       | [0;1;32m                  ^
+2026-12-11T16:43:27.8509860Z [0m[1mSRC/AudioHooks.m:841:24: [0m[0;1;31merror: [0m[1muse of undeclared identifier 'UIApplication'[0m
+2026-12-11T16:43:27.8510720Z   841 |     for (UIScene *s in UIApplication.sharedApplication.connectedScenes) {[0m
+2026-12-11T16:43:27.8511350Z       | [0;1;32m                       ^~~~~~~~~~~~~
+2026-12-11T16:43:27.8512080Z [0m[1mSRC/AudioHooks.m:842:15: [0m[0;1;31merror: [0m[1muse of undeclared identifier 's'[0m
+2026-12-11T16:43:27.8513320Z   842 |         if (![s isKindOfClass:[UIWindowScene class]]) continue;[0m
+2026-12-11T16:43:27.8513850Z       | [0;1;32m              ^
+2026-12-11T16:43:27.8514400Z [0m[1mSRC/AudioHooks.m:843:9: [0m[0;1;31merror: [0m[1muse of undeclared identifier 'UIWindowScene'[0m
+2026-12-11T16:43:27.8515480Z   843 |         UIWindowScene *scene = (UIWindowScene *)s;[0m
+2026-12-11T16:43:27.8515950Z       | [0;1;32m        ^~~~~~~~~~~~~
+2026-12-11T16:43:27.8516560Z [0m[1mSRC/AudioHooks.m:843:24: [0m[0;1;31merror: [0m[1muse of undeclared identifier 'scene'[0m
+2026-12-11T16:43:27.8517210Z   843 |         UIWindowScene *scene = (UIWindowScene *)s;[0m
+2026-12-11T16:43:27.8517820Z       | [0;1;32m                       ^~~~~
+2026-12-11T16:43:27.8519480Z [0m[1mSRC/AudioHooks.m:843:33: [0m[0;1;31merror: [0m[1muse of undeclared identifier 'UIWindowScene'[0m
+2026-12-11T16:43:27.8520170Z   843 |         UIWindowScene *scene = (UIWindowScene *)s;[0m
+2026-12-11T16:43:27.8520580Z       | [0;1;32m                                ^~~~~~~~~~~~~
+2026-12-11T16:43:27.8521230Z [0m[1mSRC/AudioHooks.m:843:48: [0m[0;1;31merror: [0m[1mexpected expression[0m
+2026-12-11T16:43:27.8521860Z   843 |         UIWindowScene *scene = (UIWindowScene *)s;[0m
+2026-12-11T16:43:27.8522320Z       | [0;1;32m                                               ^
+2026-12-11T16:43:27.8523000Z [0m[1mSRC/AudioHooks.m:844:13: [0m[0;1;31merror: [0m[1muse of undeclared identifier 'scene'[0m
+2026-12-11T16:43:27.8523740Z   844 |         if (scene.activationState == UISceneActivationStateForegroundActive) {[0m
+2026-12-11T16:43:27.8524300Z       | [0;1;32m            ^~~~~
+2026-12-11T16:43:27.8525000Z [0m[1mSRC/AudioHooks.m:844:38: [0m[0;1;31merror: [0m[1muse of undeclared identifier 'UISceneActivationStateForegroundActive'[0m
+2026-12-11T16:43:27.8525780Z   844 |         if (scene.activationState == UISceneActivationStateForegroundActive) {[0m
+2026-12-11T16:43:27.8526390Z       | [0;1;32m                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026-12-11T16:43:27.8527130Z [0m[1mSRC/AudioHooks.m:845:18: [0m[0;1;31merror: [0m[1muse of undeclared identifier 'UIWindow'[0m
+2026-12-11T16:43:27.8527680Z   845 |             for (UIWindow *w in scene.windows)[0m
+2026-12-11T16:43:27.8528060Z       | [0;1;32m                 ^~~~~~~~
+2026-12-11T16:43:27.8528520Z [0m[1mSRC/AudioHooks.m:845:28: [0m[0;1;31merror: [0m[1muse of undeclared identifier 'w'[0m
+2026-12-11T16:43:27.8529470Z   845 |             for (UIWindow *w in scene.windows)[0m
+2026-12-11T16:43:27.8530170Z       | [0;1;32m                           ^
+2026-12-11T16:43:27.8530670Z [0m[0;1;31mfatal error: [0m[1mtoo many errors emitted, stopping now [-ferror-limit=][0m
+2026-12-11T16:43:27.8531230Z 1 warning and 20 errors generated.
+2026-12-11T16:43:27.8532020Z make[3]: *** [/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/makefiles/instance/rules.mk:308: /Users/runner/work/SuperVolume-Re/SuperVolume-Re/.theos/obj/arm64e/SRC/AudioHooks.m.514654d6.o] Error 1
+2026-12-11T16:43:27.8532910Z rm /Users/runner/work/SuperVolume-Re/SuperVolume-Re/.theos/obj/arm64e/SRC/Tweak.xm.mm
+2026-12-11T16:43:27.8533850Z make[2]: *** [/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/makefiles/instance/library.mk:52: /Users/runner/work/SuperVolume-Re/SuperVolume-Re/.theos/obj/arm64e/SuperVolume.dylib] Error 2
+2026-12-11T16:43:27.8535010Z make[1]: *** [/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/makefiles/instance/library.mk:37: internal-library-all_] Error 2
+2026-12-11T16:43:27.8536080Z make: *** [/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/makefiles/master/rules.mk:146: SuperVolume.all.tweak.variables] Error 2
+2026-12-11T16:43:27.8564800Z ##[error]Process completed with exit code 2.
+2026-12-11T16:43:27.9065440Z Post job cleanup.
+2026-12-11T16:43:27.9073890Z ##[start-action display=Setup SDKs;id=__790d3192-8892-4943-8bde-45bcc0e0a91d.__actions_checkout_2]
+2026-12-11T16:43:27.9214000Z Post job cleanup.
+2026-12-11T16:43:28.1862000Z [command]/opt/homebrew/bin/git version
+2026-12-11T16:43:28.1965480Z git version 2.56.1
+2026-12-11T16:43:28.2128970Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/7a3a796e-228f-4862-ac18-e6d871c53fc3/.gitconfig'
+2026-12-11T16:43:28.2129930Z Temporarily overriding HOME='/Users/runner/work/_temp/7a3a796e-228f-4862-ac18-e6d871c53fc3' before making global git config changes
+2026-12-11T16:43:28.2134510Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-11T16:43:28.2136530Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/sdks
+2026-12-11T16:43:28.2141940Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T16:43:28.2277830Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T16:43:28.5549200Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T16:43:28.5615300Z http.https://github.com/.extraheader
+2026-12-11T16:43:28.5917000Z [command]/opt/homebrew/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-11T16:43:28.6165450Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T16:43:28.8409090Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T16:43:28.8473690Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-11T16:43:29.0550020Z ##[end-action id=__790d3192-8892-4943-8bde-45bcc0e0a91d.__actions_checkout_2;outcome=success;conclusion=success;duration_ms=1147]
+2026-12-11T16:43:29.0553200Z ##[start-action display=Setup Theos;id=__790d3192-8892-4943-8bde-45bcc0e0a91d.__actions_checkout]
+2026-12-11T16:43:29.0877450Z Post job cleanup.
+2026-12-11T16:43:29.2791180Z [command]/opt/homebrew/bin/git version
+2026-12-11T16:43:29.2891090Z git version 2.56.1
+2026-12-11T16:43:29.3294480Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/03134245-8116-4693-859f-30d66a713e57/.gitconfig'
+2026-12-11T16:43:29.3316860Z Temporarily overriding HOME='/Users/runner/work/_temp/03134245-8116-4693-859f-30d66a713e57' before making global git config changes
+2026-12-11T16:43:29.3356140Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-11T16:43:29.3450780Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos
+2026-12-11T16:43:29.3575990Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T16:43:29.3593930Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T16:43:29.5840410Z Entering 'vendor/dm.pl'
+2026-12-11T16:43:29.6579770Z Entering 'vendor/include'
+2026-12-11T16:43:29.7254900Z Entering 'vendor/lib'
+2026-12-11T16:43:29.8031360Z Entering 'vendor/logos'
+2026-12-11T16:43:29.8917970Z Entering 'vendor/nic'
+2026-12-11T16:43:30.0222320Z Entering 'vendor/orion'
+2026-12-11T16:43:30.1206330Z Entering 'vendor/orion/fishhook'
+2026-12-11T16:43:30.2390260Z Entering 'vendor/swift-support'
+2026-12-11T16:43:30.3568560Z Entering 'vendor/templates'
+2026-12-11T16:43:30.4317750Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T16:43:30.4438050Z http.https://github.com/.extraheader
+2026-12-11T16:43:30.4448040Z [command]/opt/homebrew/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-11T16:43:30.4660650Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T16:43:30.6210000Z Entering 'vendor/dm.pl'
+2026-12-11T16:43:30.6484090Z http.https://github.com/.extraheader
+2026-12-11T16:43:30.7030350Z Entering 'vendor/include'
+2026-12-11T16:43:30.7519550Z http.https://github.com/.extraheader
+2026-12-11T16:43:30.7817480Z Entering 'vendor/lib'
+2026-12-11T16:43:30.8221930Z http.https://github.com/.extraheader
+2026-12-11T16:43:30.8606770Z Entering 'vendor/logos'
+2026-12-11T16:43:30.9053490Z http.https://github.com/.extraheader
+2026-12-11T16:43:30.9254760Z Entering 'vendor/nic'
+2026-12-11T16:43:30.9581190Z http.https://github.com/.extraheader
+2026-12-11T16:43:30.9774960Z Entering 'vendor/orion'
+2026-12-11T16:43:31.0002370Z http.https://github.com/.extraheader
+2026-12-11T16:43:31.0262290Z Entering 'vendor/orion/fishhook'
+2026-12-11T16:43:31.0543010Z http.https://github.com/.extraheader
+2026-12-11T16:43:31.0718180Z Entering 'vendor/swift-support'
+2026-12-11T16:43:31.1008940Z http.https://github.com/.extraheader
+2026-12-11T16:43:31.1218160Z Entering 'vendor/templates'
+2026-12-11T16:43:31.1505990Z http.https://github.com/.extraheader
+2026-12-11T16:43:31.2027470Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T16:43:31.2334880Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-11T16:43:31.3463930Z Entering 'vendor/dm.pl'
+2026-12-11T16:43:31.3658320Z file:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/dm.pl/config	remote.origin.url
+2026-12-11T16:43:31.3766430Z Entering 'vendor/include'
+2026-12-11T16:43:31.4068670Z file:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/include/config	remote.origin.url
+2026-12-11T16:43:31.4171280Z Entering 'vendor/lib'
+2026-12-11T16:43:31.4374660Z file:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/lib/config	remote.origin.url
+2026-12-11T16:43:31.4425400Z Entering 'vendor/logos'
+2026-12-11T16:43:31.4683280Z file:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/logos/config	remote.origin.url
+2026-12-11T16:43:31.4785190Z Entering 'vendor/nic'
+2026-12-11T16:43:31.5086620Z file:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/nic/config	remote.origin.url
+2026-12-11T16:43:31.5188100Z Entering 'vendor/orion'
+2026-12-11T16:43:31.5489470Z file:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/orion/config	remote.origin.url
+2026-12-11T16:43:31.5591410Z Entering 'vendor/orion/fishhook'
+2026-12-11T16:43:31.5821400Z file:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/orion/modules/fishhook/config	remote.origin.url
+2026-12-11T16:43:31.6024790Z Entering 'vendor/swift-support'
+2026-12-11T16:43:31.6242390Z file:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/swift-support/config	remote.origin.url
+2026-12-11T16:43:31.6343780Z Entering 'vendor/templates'
+2026-12-11T16:43:31.6698140Z file:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/templates/config	remote.origin.url
+2026-12-11T16:43:31.6848680Z [command]/opt/homebrew/bin/git config --file /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/dm.pl/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T16:43:31.6949780Z [command]/opt/homebrew/bin/git config --file /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/include/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T16:43:31.7188400Z [command]/opt/homebrew/bin/git config --file /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/lib/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T16:43:31.7512700Z [command]/opt/homebrew/bin/git config --file /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/logos/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T16:43:31.7838470Z [command]/opt/homebrew/bin/git config --file /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/nic/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T16:43:31.8155880Z [command]/opt/homebrew/bin/git config --file /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/orion/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T16:43:31.8494000Z [command]/opt/homebrew/bin/git config --file /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/orion/modules/fishhook/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T16:43:31.8799900Z [command]/opt/homebrew/bin/git config --file /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/swift-support/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T16:43:31.8977970Z [command]/opt/homebrew/bin/git config --file /Users/runner/work/SuperVolume-Re/SuperVolume-Re/theos/.git/modules/vendor/templates/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T16:43:31.8996950Z ##[end-action id=__790d3192-8892-4943-8bde-45bcc0e0a91d.__actions_checkout;outcome=success;conclusion=success;duration_ms=2844]
+2026-12-11T16:43:31.9004480Z ##[start-action display=Theos Cache;id=__790d3192-8892-4943-8bde-45bcc0e0a91d.theos-cache]
+2026-12-11T16:43:31.9008960Z ##[end-action id=__790d3192-8892-4943-8bde-45bcc0e0a91d.theos-cache;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-11T16:43:31.9297550Z Post job cleanup.
+2026-12-11T16:43:32.1285100Z [command]/opt/homebrew/bin/git version
+2026-12-11T16:43:32.1466760Z git version 2.56.1
+2026-12-11T16:43:32.1488990Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/6b65ca92-8981-4253-bc13-76865ba561d7/.gitconfig'
+2026-12-11T16:43:32.1489750Z Temporarily overriding HOME='/Users/runner/work/_temp/6b65ca92-8981-4253-bc13-76865ba561d7' before making global git config changes
+2026-12-11T16:43:32.1490500Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-11T16:43:32.1491130Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/SuperVolume-Re/SuperVolume-Re
+2026-12-11T16:43:32.1596760Z Removing SSH command configuration
+2026-12-11T16:43:32.1600570Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T16:43:32.1758160Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T16:43:32.4110070Z Removing HTTP extra header
+2026-12-11T16:43:32.4111460Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T16:43:32.4319280Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T16:43:32.6085870Z Removing includeIf entries pointing to credentials config files
+2026-12-11T16:43:32.6187900Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T16:43:32.6289880Z includeif.gitdir:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/.git.path
+2026-12-11T16:43:32.6353150Z includeif.gitdir:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/.git/worktrees/*.path
+2026-12-11T16:43:32.6354680Z includeif.gitdir:/github/workspace/.git.path
+2026-12-11T16:43:32.6355760Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-11T16:43:32.6656290Z [command]/opt/homebrew/bin/git config --local --get-all includeif.gitdir:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/.git.path
+2026-12-11T16:43:32.6759990Z /Users/runner/work/_temp/git-credentials-840ff606-79af-4e27-8b8a-d4774c49b1c7.config
+2026-12-11T16:43:32.6904520Z [command]/opt/homebrew/bin/git config --local --unset includeif.gitdir:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/.git.path \/Users\/runner\/work\/_temp\/git\-credentials\-840ff606\-79af\-4e27\-8b8a\-d4774c49b1c7\.config
+2026-12-11T16:43:32.7178740Z [command]/opt/homebrew/bin/git config --local --get-all includeif.gitdir:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/.git/worktrees/*.path
+2026-12-11T16:43:32.7258670Z /Users/runner/work/_temp/git-credentials-840ff606-79af-4e27-8b8a-d4774c49b1c7.config
+2026-12-11T16:43:32.7464330Z [command]/opt/homebrew/bin/git config --local --unset includeif.gitdir:/Users/runner/work/SuperVolume-Re/SuperVolume-Re/.git/worktrees/*.path \/Users\/runner\/work\/_temp\/git\-credentials\-840ff606\-79af\-4e27\-8b8a\-d4774c49b1c7\.config
+2026-12-11T16:43:32.7485220Z [command]/opt/homebrew/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-11T16:43:32.7525580Z /github/runner_temp/git-credentials-840ff606-79af-4e27-8b8a-d4774c49b1c7.config
+2026-12-11T16:43:32.7608080Z [command]/opt/homebrew/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-840ff606\-79af\-4e27\-8b8a\-d4774c49b1c7\.config
+2026-12-11T16:43:32.7630260Z [command]/opt/homebrew/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-11T16:43:32.7636920Z /github/runner_temp/git-credentials-840ff606-79af-4e27-8b8a-d4774c49b1c7.config
+2026-12-11T16:43:32.7690530Z [command]/opt/homebrew/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-840ff606\-79af\-4e27\-8b8a\-d4774c49b1c7\.config
+2026-12-11T16:43:32.7746480Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-11T16:43:32.9030230Z Removing credentials config '/Users/runner/work/_temp/git-credentials-840ff606-79af-4e27-8b8a-d4774c49b1c7.config'
+2026-12-11T16:43:32.9428910Z Cleaning up orphan processes
+2026-12-11T16:43:34.8543890Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

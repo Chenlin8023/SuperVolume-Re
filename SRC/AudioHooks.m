@@ -13,6 +13,8 @@
 //   · 汽水音乐(com.soda.music) _SVForcePCM=1：强制 PCM 线，跳过 setVolume 改写
 
 #import "SuperVolume.h"
+#import "AudioHooks.h"
+#import <UIKit/UIKit.h>
 #import <AVFoundation/AVFoundation.h>
 #import <AudioToolbox/AudioToolbox.h>
 #import <notify.h>
@@ -120,6 +122,7 @@ static void _SVTraceOutput(void);
 static void _SVPCMDiagnostics(void);
 static void _SVShowStartupHUD(void);
 static void _SVInstallOutputHooks(void);
+static void _SVOutputStrategyChanged(void);
 static unsigned long long _SVLastState;   // bindingTimer 变更检测
 static int (*_SVMixRepairProbe)(void);    // （保留占位：原版 _SVMixRepairing 哨兵链）
 
