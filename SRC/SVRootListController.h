@@ -2,6 +2,7 @@
 // 真值 decompiled/SuperVolumePrefs.arm64.c，方法表已复原，方法地址见行注释）
 
 #import <Preferences/PSListController.h>
+#import <Preferences/PSSpecifier.h>
 
 @interface SVRootListController : PSListController
 // @0x8364 readHUDOpacity:        → _SVHUDBackgroundOpacity 同源（prefs 二进制内自实现一份）

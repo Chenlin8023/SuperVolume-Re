@@ -26,6 +26,7 @@ SuperVolumePrefs_FRAMEWORKS = UIKit Preferences CoreFoundation MobileCoreService
 SuperVolumePrefs_INSTALL_PATH = /Library/PreferenceBundles
 SuperVolumePrefs_CFLAGS = -fobjc-arc -Wall -Wno-unused-function -Wno-unused-variable -Wno-error -DOBJC_OLD_DISPATCH_PROTOTYPES=1
 SuperVolumePrefs_OBJCCFLAGS = -fno-modules
+SuperVolumePrefs_OBJCFLAGS = -fno-modules
 
 # ---------------------------------------------------------------------------
 # 注入白名单同步守护进程（root LaunchDaemon；entitlements 见 SRC/SVInjectionSync.ent.plist，
