@@ -187,6 +187,15 @@ static double _SVHUDDismissSeconds(void) {
     notify_post(SV_NOTIF_CHANGED.UTF8String);
 }
 
+// @0x937c — PSControlTableCell controlChanged: 链找接收者的必经之路；
+// 缺这个方法总开关拨动即 unrecognized selector SIGABRT（.ips 120941 实锤）
+- (id)controllerForSpecifier:(PSSpecifier *)specifier {
+    if ([specifier.identifier isEqualToString:@"SVApplications"]) {
+        return [[SVApplicationList alloc] initWithStyle:UITableViewStyleGrouped];
+    }
+    return [super controllerForSpecifier:specifier];
+}
+
 // @0x8364 — 滑条返 NSNumber(0-100)，输入框返字符串
 - (id)readHUDOpacity:(PSSpecifier *)specifier {
     float v = _SVHUDBackgroundOpacity();

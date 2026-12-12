@@ -18,6 +18,17 @@
     self.title = @"APP 生效设置";
 }
 
+// 占位：子页 specifier 集为空（函数体二期转写 @0x946c 对应物 / 原版 @0x946c 是主面板）
+- (NSArray *)specifiers {
+    if (_specifiers != nil) return _specifiers;
+    _specifiers = [NSMutableArray array];
+    return _specifiers;
+}
+
+// UISearchResultsUpdating（声明于 SVApplicationList.h；完整过滤二期 @0x5514 转写）
+- (void)updateSearchResultsForSearchController:(UISearchController *)searchController {
+}
+
 // TODO 转写 @0x5c70
 - (void)save {
     // apps 规范化（复用 _SVSavedApps 同规则：≤128/去重/bundle≤179）→ CFPreferences 写 apps
