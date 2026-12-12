@@ -58,7 +58,7 @@ static double _SVHUDDismissSeconds(void) {
 
 // @0x946c — 面板行结构（PSFramework 原生 specifier，无 libprefs 依赖）
 - (NSArray *)specifiers {
-    if (self.specifiers != nil) return self.specifiers;  // PSListController 缓存语义
+    if (_specifiers != nil) return _specifiers;  // PSListController 缓存语义（原版判 ivar；self.specifiers 会无限自递归——.ips 实锤 0x4354 栈溢出）
     NSMutableArray *specs = [NSMutableArray array];
 
     PSSpecifier *header = [PSSpecifier groupSpecifierWithName:@"多路音频控制"];
@@ -168,8 +168,8 @@ static double _SVHUDDismissSeconds(void) {
         forKey:@"footerText"];
     [specs addObject:about];
 
-    self.specifiers = [specs mutableCopy];
-    return self.specifiers;
+    _specifiers = [specs mutableCopy];
+    return _specifiers;
 }
 
 // @0x937c — PSListController 标准 get 语义
