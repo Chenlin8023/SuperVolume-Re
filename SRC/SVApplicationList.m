@@ -16,13 +16,23 @@
     [super viewDidLoad];
     // TODO 转写 @0x4000：UITableView + UISearchController("搜索应用名称或 Bundle ID")
     self.title = @"APP 生效设置";
-}
-
-// 占位：子页 specifier 集为空（函数体二期转写 @0x946c 对应物 / 原版 @0x946c 是主面板）
-- (NSArray *)specifiers {
-    if (_specifiers != nil) return _specifiers;
-    _specifiers = [NSMutableArray array];
-    return _specifiers;
+    self.tableView.backgroundColor = UIColor.systemGroupedBackgroundColor;
+    self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
+    // 占位期自证：页面能进且明确告知"列表未转写"，不让人误判成空白故障
+    UILabel *notice = [[UILabel alloc] init];
+    notice.text = @"白名单应用列表尚未转写（二期）。\n已保存的白名单仍然生效，此处暂不可增删。";
+    notice.numberOfLines = 0;
+    notice.textAlignment = NSTextAlignmentCenter;
+    notice.font = [UIFont systemFontOfSize:15];
+    notice.textColor = UIColor.secondaryLabelColor;
+    notice.translatesAutoresizingMaskIntoConstraints = NO;
+    [self.tableView addSubview:notice];
+    [NSLayoutConstraint activateConstraints:@[
+        [notice.centerXAnchor constraintEqualToAnchor:self.tableView.centerXAnchor],
+        [notice.centerYAnchor constraintEqualToAnchor:self.tableView.centerYAnchor],
+        [notice.leadingAnchor constraintGreaterThanOrEqualToAnchor:self.tableView.leadingAnchor constant:32],
+        [notice.trailingAnchor constraintLessThanOrEqualToAnchor:self.tableView.trailingAnchor constant:-32],
+    ]];
 }
 
 // UISearchResultsUpdating（声明于 SVApplicationList.h；完整过滤二期 @0x5514 转写）

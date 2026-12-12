@@ -4,10 +4,12 @@
 #import <Preferences/PSListController.h>
 #import <Preferences/PSSpecifier.h>
 
-// theos 的 Preferences 头未暴露这两个框架方法（设备 runtime 上存在）：
+// theos 的 Preferences 头未暴露这个框架方法（设备 runtime 上存在）：
+// 注意：PSListController 在 iOS 17 上【没有】initWithStyle:（.ips 实锤 unrecognized selector），
+// 原版 SVApplicationList 的父类是 UITableViewController（原版导入 _OBJC_METACLASS_$_UITableViewController），
+// initWithStyle: 由它提供。
 @interface PSListController (SVFrameworkExtras)
 - (id)controllerForSpecifier:(PSSpecifier *)specifier;
-- (id)initWithStyle:(UITableViewStyle)style;
 @end
 
 @interface SVRootListController : PSListController
@@ -28,8 +30,8 @@
 - (NSArray *)specifiers;
 @end
 
-@interface SVApplicationList : PSListController <UISearchResultsUpdating, UITableViewDelegate, UITableViewDataSource>
-- (id)initWithStyle:(UITableViewStyle)style;
+@interface SVApplicationList : UITableViewController <UISearchResultsUpdating, UITableViewDelegate, UITableViewDataSource>
+// initWithStyle: 继承自 UITableViewController（原版 @0x937c 传 style=2）
 // @0x4000 viewDidLoad            → 列表+搜索 UISearchController
 // @0x5514 updateSearchResultsForSearchController:
 // @0x5c70 save                   → 写 apps 键(≤128 去重) + notify_post(/changed) → daemon 重写 filter
