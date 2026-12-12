@@ -4,6 +4,12 @@
 #import <Preferences/PSListController.h>
 #import <Preferences/PSSpecifier.h>
 
+// theos 的 Preferences 头未暴露这两个框架方法（设备 runtime 上存在）：
+@interface PSListController (SVFrameworkExtras)
+- (id)controllerForSpecifier:(PSSpecifier *)specifier;
+- (id)initWithStyle:(UITableViewStyle)style;
+@end
+
 @interface SVRootListController : PSListController
 // @0x8364 readHUDOpacity:        → _SVHUDBackgroundOpacity 同源（prefs 二进制内自实现一份）
 // @0x8718 setHUDOpacity:specifier: → 写 hudBackgroundOpacity + /changed + appearanceChanged
@@ -23,6 +29,7 @@
 @end
 
 @interface SVApplicationList : PSListController <UISearchResultsUpdating, UITableViewDelegate, UITableViewDataSource>
+- (id)initWithStyle:(UITableViewStyle)style;
 // @0x4000 viewDidLoad            → 列表+搜索 UISearchController
 // @0x5514 updateSearchResultsForSearchController:
 // @0x5c70 save                   → 写 apps 键(≤128 去重) + notify_post(/changed) → daemon 重写 filter
