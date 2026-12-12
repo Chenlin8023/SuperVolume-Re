@@ -68,11 +68,15 @@
                 SVDiagLog(@"springboard observers registered diagPath=%@", SVDiagActivePath());
                 // 【改动 A】系统音量键呼出：私有音量变化通知（音量键/控制中心都会触发）。
                 //   HUD 关着→呼出；开着→仅续命（音量键继续调系统音量看"系"读数）
+                // 通知名修正：实测设备上生效的是 AVSystemController_SystemVolumeDidChangeNotification
+                //   （另一名字全盘只见于本工程旧写法）；两个都监听，去重靠"已显示则只续命"
+                for (NSString *name in @[@"AVSystemController_SystemVolumeDidChangeNotification",
+                                          @"AVSystemController_VolumeDidChangeNotification"]) {
                 [NSNotificationCenter.defaultCenter
-                    addObserverForName:@"AVSystemController_VolumeDidChangeNotification"
+                    addObserverForName:name
                     object:nil queue:[NSOperationQueue mainQueue]
                     usingBlock:^(NSNotification *n) {
-                        SVDiagLog(@"volume key notification enabled=%d hidden=%d",
+                        SVDiagLog(@"volume notification %@ enabled=%d hidden=%d", n.name,
                                   _SVController.isEnabled, _SVController.window.isHidden);
                         if (!_SVController.isEnabled) return;
                         UIWindow *w = _SVController.window;
@@ -82,6 +86,7 @@
                             [_SVController resetTimer];
                         }
                     }];
+                }
                 // ProtectedDataWillBecomeUnavailable（block 333，体 TODO）
             });
         } else if ([bundle isEqualToString:@"wiki.qaq.apelin"]

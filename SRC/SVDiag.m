@@ -71,12 +71,19 @@ void SVDiagLog(NSString *fmt, ...) {
     NSString *msg = [[NSString alloc] initWithFormat:fmt arguments:ap];
     va_end(ap);
     NSString *tag = _SVDiagTag;
-    dispatch_async(SVDiagQueue(), ^{
+    // 同步落盘（调试量很小）：进程随后崩溃也不丢最后几行
+    void (^blk)(void) = ^{
         time_t now = time(NULL);
         struct tm tmv;
         localtime_r(&now, &tmv);
         char stamp[32];
         strftime(stamp, sizeof(stamp), "%m-%d %H:%M:%S", &tmv);
         SVDiagWrite([NSString stringWithFormat:@"[%s] [%@ pid=%d] %@", stamp, tag, getpid(), msg]);
-    });
+    };
+    if (dispatch_queue_get_label(NULL) && strcmp(dispatch_queue_get_label(NULL),
+                                                dispatch_queue_get_label(SVDiagQueue())) == 0) {
+        blk();
+    } else {
+        dispatch_sync(SVDiagQueue(), blk);
+    }
 }

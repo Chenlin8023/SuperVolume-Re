@@ -70,11 +70,20 @@ BOOL _SVGestureLandscapeEnabled(void) {
 // @0x4100 — began 时清请求位（体 TODO：touchesMoved 跟踪日志 .c:4210 区）
 - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
     [super touchesBegan:touches withEvent:event];
+    SVDiagLog(@"pan touchesBegan touches=%lu eventTouches=%lu window=%@ state=%ld",
+              (unsigned long)touches.count, (unsigned long)event.allTouches.count,
+              NSStringFromClass(self.view.class), (long)self.state);
+}
+
+- (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
+    [super touchesEnded:touches withEvent:event];
+    SVDiagLog(@"pan touchesEnded state=%ld", (long)self.state);
 }
 
 // @0x4608
 - (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
     [super touchesCancelled:touches withEvent:event];
+    SVDiagLog(@"pan touchesCancelled state=%ld", (long)self.state);
 }
 
 @end
@@ -91,7 +100,7 @@ BOOL _SVGestureLandscapeEnabled(void) {
     return shared;
 }
 
-// @0x4850 — 体 TODO（.c:4850-4a4c 未精读；原版按窗口类型放行触摸）
+// @0x4850 — 原版：横屏窗口且"横屏手势"开关关 → 不接收；其余放行。此处一律放行，横屏门放在 handle: 内
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gr shouldReceiveTouch:(UITouch *)touch {
     return YES;
 }
@@ -107,6 +116,11 @@ BOOL _SVGestureLandscapeEnabled(void) {
                "HUD swipe motion app=%{public}@ state=%ld dx=%.1f dy=%.1f touches=%lu",
                NSBundle.mainBundle.bundleIdentifier, (long)st, t.x, t.y,
                (unsigned long)gr.numberOfTouches);
+    }
+    if (st == UIGestureRecognizerStateBegan) {
+        SVDiagLog(@"swipe began window=%@ touches=%lu dx=%.1f dy=%.1f",
+                  NSStringFromClass(gr.view.class), (unsigned long)gr.numberOfTouches, t.x, t.y);
+        return;
     }
     if (st != UIGestureRecognizerStateEnded) return;
     SVDiagLog(@"swipe ended dx=%.1f dy=%.1f touches=%lu requested=%d", t.x, t.y,
