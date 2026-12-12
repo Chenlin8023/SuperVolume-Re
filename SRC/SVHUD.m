@@ -3,6 +3,7 @@
 
 #import "SuperVolume.h"
 #import "SVHUD.h"
+#import "SVDiag.h"
 #import <notify.h>
 #import <os/log.h>
 #import <dlfcn.h>
@@ -196,6 +197,7 @@ void _SVInstallAppSwipe(UIWindow *win) {
     pan.allowedTouchTypes = @[@(UITouchTypeDirect)];
     pan.delegate = [SVAppSwipeAction shared];
     [win addGestureRecognizer:pan];
+    SVDiagLog(@"swipe gesture installed window=%@", cls);
     os_log(OS_LOG_DEFAULT, "HUD swipe installed app=%{public}@ window=%{public}@",
            NSBundle.mainBundle.bundleIdentifier, cls);
 }
@@ -226,6 +228,9 @@ void _SVPublishGestureLandscape(void) {
 #pragma mark - SVHUD
 
 @implementation SVHUD
+
+// 调试期自证：白名单条目数（SVDiag.h，排障收尾后移除）
+NSUInteger _SVHUDSavedCount(void) { return _SVController ? [_SVController->_entries count] : 0; }
 
 // @0x5574
 - (instancetype)init {
@@ -306,6 +311,12 @@ void _SVPublishGestureLandscape(void) {
     NSArray *old = _entries ?: @[];
     _entries = [_SVSavedApps() mutableCopy];
     _enabled = _SVRead(SV_KEY_ENABLED) ? [_SVRead(SV_KEY_ENABLED) boolValue] : NO;
+    // 【调试期自证】开关/白名单在 SpringBoard 侧读到了什么（SVDiag.h；排障收尾后移除）
+    id rawEnabled = _SVRead(SV_KEY_ENABLED), rawApps = _SVRead(SV_KEY_APPS);
+    SVDiagLog(@"reloadSettings enabled=%d raw=%@(%@) savedApps=%lu rawApps=%@(%@) running=%lu",
+              _enabled, rawEnabled, NSStringFromClass([rawEnabled class]),
+              (unsigned long)_entries.count, rawApps, NSStringFromClass([rawApps class]),
+              (unsigned long)_runningEntries.count);
     NSMutableSet *kept = [NSMutableSet set];
     for (NSDictionary *e in _entries) {
         NSString *bundle = e[@"bundle"];
@@ -388,6 +399,9 @@ void _SVPublishGestureLandscape(void) {
 - (void)show {
     [self syncRunningEntries];
     if (!_enabled || !UIApplication.sharedApplication.isProtectedDataAvailable) {
+        SVDiagLog(@"show skipped enabled=%d protectedData=%d running=%lu", _enabled,
+                  UIApplication.sharedApplication.isProtectedDataAvailable,
+                  (unsigned long)_runningEntries.count);
         os_log(OS_LOG_DEFAULT, "HUD open skipped enabled=%d protectedData=%d", _enabled,
                UIApplication.sharedApplication.isProtectedDataAvailable);
         return;
@@ -400,7 +414,7 @@ void _SVPublishGestureLandscape(void) {
                 scene = (UIWindowScene *)s;
                 break;
             }
-        if (!scene) { os_log(OS_LOG_DEFAULT, "HUD open skipped: no foreground window scene"); return; }
+        if (!scene) { SVDiagLog(@"show skipped: no foreground window scene"); return; }
         _window = [[UIWindow alloc] initWithWindowScene:scene];
         _SVGestureHUDWindow = _window;
         _window.accessibilityIdentifier = @"SVHUDOverlay";
@@ -428,6 +442,8 @@ void _SVPublishGestureLandscape(void) {
                                          userInfo:nil repeats:YES];
     [NSRunLoop.mainRunLoop addTimer:_volumeTimer forMode:NSRunLoopCommonModes];
     _openCount++;
+    SVDiagLog(@"show ok running=%lu frame=%@ level=%@", (unsigned long)_runningEntries.count,
+              NSStringFromCGRect(_window.frame), @(_window.windowLevel));
 }
 
 // @0xb27c — 横排竖向胶囊条；透明度改动点 B 在内层 blur/tint 两行

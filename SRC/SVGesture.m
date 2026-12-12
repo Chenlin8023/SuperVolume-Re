@@ -6,6 +6,7 @@
 
 #import "SuperVolume.h"
 #import "SVHUD.h"
+#import "SVDiag.h"
 #import <notify.h>
 #import <UIKit/UIKit.h>
 
@@ -107,10 +108,15 @@ BOOL _SVGestureLandscapeEnabled(void) {
                NSBundle.mainBundle.bundleIdentifier, (long)st, t.x, t.y,
                (unsigned long)gr.numberOfTouches);
     }
-    if (st != UIGestureRecognizerStateEnded || gr.sv_requested) return;
+    if (st != UIGestureRecognizerStateEnded) return;
+    SVDiagLog(@"swipe ended dx=%.1f dy=%.1f touches=%lu requested=%d", t.x, t.y,
+              (unsigned long)gr.numberOfTouches, gr.sv_requested);
+    if (gr.sv_requested) return;
     if (!(t.y >= SV_SWIPE_MIN_DY && fabs(t.x) * SV_SWIPE_DX_RATIO < t.y)) return;
     gr.sv_requested = YES;
-    if (!UIApplication.sharedApplication.isProtectedDataAvailable) return;
+    if (!UIApplication.sharedApplication.isProtectedDataAvailable) {
+        SVDiagLog(@"swipe dropped: protected data unavailable"); return;
+    }
     // 横屏门：横屏窗口 && 总开关关 → 忽略
     BOOL landscape = _SVWindowLandscape(gr.view.window);
     if (landscape && !_SVGestureLandscapeEnabled()) {
@@ -122,6 +128,7 @@ BOOL _SVGestureLandscapeEnabled(void) {
     NSTimeInterval now = NSProcessInfo.processInfo.systemUptime;
     if (lastPost >= 0.0 && now - lastPost < SV_SWIPE_THROTTLE) return;
     lastPost = now;
+    SVDiagLog(@"swipe accepted -> post open");
     notify_post(SV_NOTIF_OPEN.UTF8String);
     os_log(OS_LOG_DEFAULT, "HUD swipe request app=%{public}@ status=%u",
            NSBundle.mainBundle.bundleIdentifier, 0);

@@ -15,6 +15,7 @@
 #import <fcntl.h>
 #import <unistd.h>
 #import <sys/stat.h>
+#import "SVDiag.h"
 
 #define SYNC_PREFS_REL  @"/var/mobile/Library/Preferences/com.xx.superVolume.plist"
 #define SYNC_FILTER_REL @"/usr/lib/TweakInject/SuperVolume.plist"
@@ -28,14 +29,18 @@
 static os_log_t _SVSyncLog;
 static NSArray *_SVLastBundles;
 static NSString *_ApelinBootstrapRoot_root;
+static BOOL _SVSyncLastLogged;
 static dispatch_once_t _ApelinBootstrapRoot_once;
 
 // @0x5554 + block @0x55cc — dladdr 自身映像 → 路径按 "/" 切 → 找 ".jbroot-" 前缀分量
 // → 取到该分量为止的前缀 join 回来（roothide jbroot 根；不写死 /var/jb —— AGENTS 硬规则 4）
 static NSString *ApelinBootstrapRoot(void) {
     dispatch_once(&_ApelinBootstrapRoot_once, ^{
+        // 已知缺陷（本轮不改，留待 HUD 排障后单独修）：这里传的是栈上局部变量的地址，
+        // dladdr 解析不到自身映像 → jbroot 根恒空 → 过滤清单永不更新。
+        // 修法：用自身映像内的静态数据做锚点 dladdr(&anchor, &info)。
         Dl_info info;
-        __block const void *anchor = &ApelinBootstrapRoot;  // 原: __block_invoke.anchor
+        __block const void *anchor = &ApelinBootstrapRoot;
         if (dladdr(&anchor, &info) && info.dli_fname) {
             NSString *self_path = [NSString stringWithUTF8String:info.dli_fname];
             NSArray *parts = [self_path componentsSeparatedByString:@"/"];
@@ -48,6 +53,7 @@ static NSString *ApelinBootstrapRoot(void) {
                 }
             }
         }
+        SVDiagLog(@"bootstrap root unresolved self=%s", info.dli_fname ?: "(null)");
     });
     return _ApelinBootstrapRoot_root;
 }
@@ -85,10 +91,12 @@ static void SVSyncFilter(void) {
         }
         if (!apps) {
             os_log_error(_SVSyncLog, "preferences unavailable; retaining injection filter");
+            SVDiagLog(@"prefs unavailable path=%@", prefPath);
             return;
         }
         if (![apps isKindOfClass:[NSArray class]]) {
             os_log_error(_SVSyncLog, "invalid apps value; retaining injection filter");
+            SVDiagLog(@"apps invalid class=%@", NSStringFromClass([apps class]));
             return;
         }
 
@@ -121,6 +129,7 @@ static void SVSyncFilter(void) {
         struct stat st;
         if (lstat(cpath, &st) != 0 || !S_ISREG(st.st_mode) || st.st_uid != 0) {
             os_log_error(_SVSyncLog, "filter absent or unsafe; refusing update");
+            SVDiagLog(@"filter unsafe path=%@ errno=%d", filterPath, errno);
             return;
         }
 
@@ -130,6 +139,10 @@ static void SVSyncFilter(void) {
             if (![_SVLastBundles isEqual:sorted]) {
                 os_log(_SVSyncLog, "injection filter synchronized bundles=%{public}@", sorted);
                 _SVLastBundles = sorted;
+            }
+            if (!_SVSyncLastLogged) {
+                _SVSyncLastLogged = YES;
+                SVDiagLog(@"filter already in sync bundles=%@", sorted);
             }
             return;  // 内容未变：不写盘
         }
@@ -176,6 +189,7 @@ static void SVSyncFilter(void) {
             return;
         }
         _SVLastBundles = sorted;
+        SVDiagLog(@"filter updated bundles=%@", sorted);
         os_log(_SVSyncLog, "injection filter updated bundles=%{public}@; app restart required",
                sorted);
     }
@@ -185,6 +199,7 @@ static void SVSyncFilter(void) {
 int main(int argc, char *argv[]) {
     @autoreleasepool {
         _SVSyncLog = os_log_create("com.xx.supervolume", "injection-sync");
+        SVDiagSetTag(@"daemon");
         if (geteuid() != 0) {
             os_log_error(_SVSyncLog, "root service required");
             return 0x4d;
@@ -201,6 +216,7 @@ int main(int argc, char *argv[]) {
         dispatch_source_set_event_handler(timer, ^{ SVSyncFilter(); });
         dispatch_resume(timer);
         os_log(_SVSyncLog, "injection sync service started");
+        SVDiagLog(@"daemon started root=%@ filter=%@", ApelinBootstrapRoot(), SVSyncFilterPath());
         dispatch_main();
     }
     return 0;

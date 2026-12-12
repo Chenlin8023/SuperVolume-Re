@@ -10,7 +10,7 @@ include $(THEOS)/makefiles/common.mk
 #   install-name = @loader_path/.jbroot/usr/lib/libsubstrate.dylib，与原版一致）
 # ---------------------------------------------------------------------------
 TWEAK_NAME = SuperVolume
-SuperVolume_FILES = SRC/Tweak.xm SRC/SVHUD.m SRC/AudioHooks.m SRC/SVGesture.m
+SuperVolume_FILES = SRC/Tweak.xm SRC/SVHUD.m SRC/AudioHooks.m SRC/SVGesture.m SRC/SVDiag.m
 SuperVolume_FRAMEWORKS = UIKit AVFoundation AVFAudio AudioToolbox CoreFoundation MobileCoreServices
 SuperVolume_LDFLAGS = -L$(THEOS_PROJECT_DIR) -lsubstrate_roothide
 SuperVolume_CFLAGS = -fobjc-arc -Wall -Wno-unused-function -Wno-unused-variable -Wno-error -DOBJC_OLD_DISPATCH_PROTOTYPES=1
@@ -21,7 +21,7 @@ SuperVolume_OBJCCFLAGS = -fno-modules
 #   不做本地补丁 —— AGENTS 硬规则 1 的"Apple 工具链产物不许再补"分支）
 # ---------------------------------------------------------------------------
 BUNDLE_NAME = SuperVolumePrefs
-SuperVolumePrefs_FILES = SRC/SVRootListController.m SRC/SVApplicationList.m
+SuperVolumePrefs_FILES = SRC/SVRootListController.m SRC/SVApplicationList.m SRC/SVDiag.m
 SuperVolumePrefs_FRAMEWORKS = UIKit Preferences CoreFoundation MobileCoreServices
 SuperVolumePrefs_INSTALL_PATH = /Library/PreferenceBundles
 SuperVolumePrefs_CFLAGS = -fobjc-arc -Wall -Wno-unused-function -Wno-unused-variable -Wno-error -DOBJC_OLD_DISPATCH_PROTOTYPES=1
@@ -33,7 +33,7 @@ SuperVolumePrefs_OBJCFLAGS = -fno-modules
 #   after-stage 里 ldid 单独重签 —— 不能全包统一 -S，避免污染 tweak/面板）
 # ---------------------------------------------------------------------------
 TOOL_NAME = SVInjectionSync
-SVInjectionSync_FILES = SRC/SVInjectionSync.m
+SVInjectionSync_FILES = SRC/SVInjectionSync.m SRC/SVDiag.m
 SVInjectionSync_FRAMEWORKS = Foundation CoreFoundation
 SVInjectionSync_INSTALL_PATH = /usr/libexec
 SVInjectionSync_CFLAGS = -fobjc-arc -Wall -Wno-unused-function -Wno-unused-variable -Wno-error -DOBJC_OLD_DISPATCH_PROTOTYPES=1

@@ -1,0 +1,82 @@
+// SVDiag.m — 调试期自证日志实现（说明见 SVDiag.h）
+// 三个 Mach-O 各自编入一份（独立二进制，无共享符号）。只走 POSIX：fprintf/fopen，
+// 不依赖 NSLog（设备无终端读不到）。
+#import "SVDiag.h"
+#import <stdio.h>
+#import <stdlib.h>
+#import <string.h>
+#import <time.h>
+#import <unistd.h>
+#import <sys/stat.h>
+#import <dispatch/dispatch.h>
+
+static dispatch_queue_t SVDiagQueue(void) {
+    static dispatch_queue_t q;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ q = dispatch_queue_create("com.chenlin8023.supervolume.re.diag", DISPATCH_QUEUE_SERIAL); });
+    return q;
+}
+
+static NSString *_SVDiagTag = @"?";
+static NSString *_SVDiagPath;
+
+void SVDiagSetTag(NSString *tag) { _SVDiagTag = [tag copy] ?: @"?"; }
+NSString *SVDiagActivePath(void) { return _SVDiagPath; }
+
+// 候选目录：主目录 → 进程 home/Documents → 进程临时目录
+static NSArray *SVDiagCandidates(void) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *docs = [NSHomeDirectory() stringByAppendingPathComponent:@"Documents"];
+    return @[
+        [SVDIAG_DIR stringByAppendingPathComponent:SVDIAG_FILE],
+        [docs stringByAppendingPathComponent:@"SuperVolumeRe-diag.log"],
+        [NSTemporaryDirectory() stringByAppendingPathComponent:@"SuperVolumeRe-diag.log"],
+    ];
+}
+
+static void SVDiagWrite(NSString *line) {
+    static off_t written = 0;
+    BOOL root = (geteuid() == 0);
+    if (root) {
+        // 守护进程（root）先到时把目录让给 mobile，否则 SpringBoard/面板（mobile）写不进
+        mkdir(SVDIAG_DIR.fileSystemRepresentation, 0777);
+        chmod(SVDIAG_DIR.fileSystemRepresentation, 0777);
+        chown(SVDIAG_DIR.fileSystemRepresentation, 501, 501);
+    }
+    for (NSString *path in SVDiagCandidates()) {
+        if (written > SVDIAG_MAX && _SVDiagPath && [path isEqual:_SVDiagPath]) {
+            unlink(path.fileSystemRepresentation);  // 超限整文件重来
+            written = 0;
+        }
+        FILE *f = fopen(path.fileSystemRepresentation, "a");
+        if (!f) continue;
+        fseeko(f, 0, SEEK_END);
+        written = ftello(f) + (off_t)line.length;
+        fwrite(line.UTF8String, 1, line.length, f);
+        fputc('\n', f);
+        fclose(f);
+        if (root) {  // Filza 是 root 读，这里只是别留下 mobile 改不了的 root 文件
+            chmod(path.fileSystemRepresentation, 0666);
+            chown(path.fileSystemRepresentation, 501, 501);
+        }
+        _SVDiagPath = path;
+        return;
+    }
+    _SVDiagPath = nil;
+}
+
+void SVDiagLog(NSString *fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    NSString *msg = [[NSString alloc] initWithFormat:fmt arguments:ap];
+    va_end(ap);
+    NSString *tag = _SVDiagTag;
+    dispatch_async(SVDiagQueue(), ^{
+        time_t now = time(NULL);
+        struct tm tmv;
+        localtime_r(&now, &tmv);
+        char stamp[32];
+        strftime(stamp, sizeof(stamp), "%m-%d %H:%M:%S", &tmv);
+        SVDiagWrite([NSString stringWithFormat:@"[%s] [%@ pid=%d] %@", stamp, tag, getpid(), msg]);
+    });
+}

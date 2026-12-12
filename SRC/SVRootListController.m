@@ -5,6 +5,7 @@
 
 #import "SVRootListController.h"
 #import "SuperVolume.h"
+#import "SVDiag.h"
 #import <UIKit/UIKit.h>
 #import <notify.h>
 
@@ -32,6 +33,8 @@ static double _SVHUDDismissSeconds(void) {
 // @0x9d8c
 - (void)viewDidLoad {
     [super viewDidLoad];
+    SVDiagSetTag(@"prefs");
+    SVDiagLog(@"panel open enabled=%@ apps=%@", _SVRead(SV_KEY_ENABLED), _SVRead(SV_KEY_APPS));
     self.title = @"多路音频控制";
     self.view.tintColor = [UIColor colorWithRed:0.49 green:0.658 blue:0.622 alpha:0.61];
     UITableView *table = [self _SVSettingsTable:self.view];
@@ -185,6 +188,9 @@ static double _SVHUDDismissSeconds(void) {
         (__bridge CFStringRef)SV_DOMAIN, kCFPreferencesCurrentUser, kCFPreferencesAnyHost);
     CFPreferencesAppSynchronize((__bridge CFStringRef)SV_DOMAIN);
     notify_post(SV_NOTIF_CHANGED.UTF8String);
+    SVDiagLog(@"prefs set key=%@ value=%@ readback=%@", key, value,
+              CFBridgingRelease(CFPreferencesCopyAppValue((__bridge CFStringRef)key,
+                  (__bridge CFStringRef)SV_DOMAIN)));
 }
 
 // @0x937c — PSControlTableCell controlChanged: 链找接收者的必经之路；
