@@ -56,9 +56,6 @@ static double _SVHUDDismissSeconds(void) {
     return header;
 }
 
-// SEL → id 桥（clang 禁止 @selector 直接 cast，经变量中转）
-static inline id SVSel(SEL s) { return (__bridge id)s; }
-
 // @0x946c — 面板行结构（PSFramework 原生 specifier，无 libprefs 依赖）
 - (NSArray *)specifiers {
     if (_specifiers != nil) return _specifiers;  // PSListController 缓存语义（原版判 ivar；self.specifiers 会无限自递归——.ips 实锤 0x4354 栈溢出）
@@ -68,7 +65,7 @@ static inline id SVSel(SEL s) { return (__bridge id)s; }
     [specs addObject:header];
 
     PSSpecifier *enabled = [PSSpecifier preferenceSpecifierNamed:@"总开关"
-        target:self set:SVSel(@selector(setPreferenceValue:specifier:)) get:SVSel(@selector(readPreferenceValue:))
+        target:self set:@selector(setPreferenceValue:specifier:) get:@selector(readPreferenceValue:)
         detail:nil cell:PSSwitchCell edit:nil];
     [enabled setProperty:@YES forKey:@"default"];
     [enabled setProperty:SV_KEY_ENABLED forKey:@"key"];
@@ -95,7 +92,7 @@ static inline id SVSel(SEL s) { return (__bridge id)s; }
     [specs addObject:appsFooter];
 
     PSSpecifier *opacityInput = [PSSpecifier preferenceSpecifierNamed:@"背景不透明度（%）"
-        target:self set:SVSel(@selector(setHUDOpacity:specifier:)) get:SVSel(@selector(readHUDOpacity:))
+        target:self set:@selector(setHUDOpacity:specifier:) get:@selector(readHUDOpacity:)
         detail:nil cell:PSEditTextCell edit:nil];
     opacityInput.identifier = @"SVHUDOpacityInput";
     [opacityInput setProperty:@70 forKey:@"default"];
@@ -104,7 +101,7 @@ static inline id SVSel(SEL s) { return (__bridge id)s; }
 
     // 动态滑条：拖动/输入即写偏好 + appearanceChanged → HUD 实时重渲染（免重开面板）
     PSSpecifier *opacitySlider = [PSSpecifier preferenceSpecifierNamed:@"背景不透明度"
-        target:self set:SVSel(@selector(setHUDOpacity:specifier:)) get:SVSel(@selector(readHUDOpacity:))
+        target:self set:@selector(setHUDOpacity:specifier:) get:@selector(readHUDOpacity:)
         detail:nil cell:PSSliderCell edit:nil];
     opacitySlider.identifier = @"SVHUDOpacitySlider";
     [opacitySlider setProperty:@0 forKey:@"min"];
@@ -119,7 +116,7 @@ static inline id SVSel(SEL s) { return (__bridge id)s; }
     [specs addObject:secondsGroup];
 
     PSSpecifier *secondsInput = [PSSpecifier preferenceSpecifierNamed:@"关闭时间（秒）"
-        target:self set:SVSel(@selector(setHUDSeconds:specifier:)) get:SVSel(@selector(readHUDSeconds:))
+        target:self set:@selector(setHUDSeconds:specifier:) get:@selector(readHUDSeconds:)
         detail:nil cell:PSEditTextCell edit:nil];
     secondsInput.identifier = @"SVHUDDismissInput";
     [secondsInput setProperty:@"5" forKey:@"placeholder"];
@@ -127,7 +124,7 @@ static inline id SVSel(SEL s) { return (__bridge id)s; }
     [specs addObject:secondsInput];
 
     PSSpecifier *secondsSlider = [PSSpecifier preferenceSpecifierNamed:@"自动关闭时间"
-        target:self set:SVSel(@selector(setHUDSeconds:specifier:)) get:SVSel(@selector(readHUDSeconds:))
+        target:self set:@selector(setHUDSeconds:specifier:) get:@selector(readHUDSeconds:)
         detail:nil cell:PSSliderCell edit:nil];
     secondsSlider.identifier = @"SVHUDDismissSlider";
     [secondsSlider setProperty:@1 forKey:@"min"];
@@ -142,7 +139,7 @@ static inline id SVSel(SEL s) { return (__bridge id)s; }
     [specs addObject:gestureGroup];
 
     PSSpecifier *landscape = [PSSpecifier preferenceSpecifierNamed:@"横屏（游戏）也启用"
-        target:self set:SVSel(@selector(setPreferenceValue:specifier:)) get:SVSel(@selector(readPreferenceValue:))
+        target:self set:@selector(setPreferenceValue:specifier:) get:@selector(readPreferenceValue:)
         detail:nil cell:PSSwitchCell edit:nil];
     [landscape setProperty:SV_DOMAIN forKey:@"defaults"];
     [landscape setProperty:SV_KEY_LANDSCAPE forKey:@"key"];
