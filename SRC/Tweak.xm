@@ -50,7 +50,8 @@ static void SVLogVolumeButtonSelectors(void) {
         NSMutableArray *names = [NSMutableArray array];
         for (unsigned i = 0; i < n; i++) {
             NSString *s = NSStringFromSelector(method_getName(ms[i]));
-            if ([s localizedCaseInsensitiveContains:@"volume"]) [names addObject:s];
+            if ([s rangeOfString:@"volume" options:NSCaseInsensitiveSearch].location != NSNotFound)
+                [names addObject:s];
         }
         free(ms);
         SVDiagLog(@"probe %@ volume methods: %@", cls, [names componentsJoinedByString:@" | "]);
