@@ -230,13 +230,15 @@ static AVAudioSessionCategoryOptions _SVOptions(NSString *category, NSString *mo
     return options;
 }
 
-// @0x1b7ec — 对单个 player 重灌 base×gain（PCM 线例外）
+// @0x1b7ec — 对单个 player 重灌 base×gain（ForcePCM=汽水线例外：应用自己镜像音量）
+// 【偏离原版】原版 preferPCM 时不再缩放播放器——PCM 管线放开后两条线样本级不重叠，
+// 同时缩放不叠加，此处不再让位。
 static void _SVApply(id player) {
     _SVTrack(player);
     NSNumber *base = objc_getAssociatedObject(player, &_SVBaseKey);
     if (!base) return;
     float b = base.floatValue;
-    float factor = (!_SVPreferPCM && !_SVForcePCM) ? _SVAppGain : 1.0f;
+    float factor = _SVForcePCM ? 1.0f : _SVAppGain;
     float out = b * factor;
     if ([player isKindOfClass:[AVPlayer class]]) {
         _SVApplyBackgroundPolicy(player);
@@ -398,13 +400,13 @@ static void _SVPCMDiagnostics(void) {
 
 #pragma mark - AVPlayer / AVAudioPlayer / Renderer hook 替身
 
-// @0x16bb0 — setVolume: 改写为 base×gain
+// @0x16bb0 — setVolume: 改写为 base×gain（ForcePCM=汽水线例外）
 static void _SVSetPlayer(float volume, AVPlayer *self, SEL _cmd) {
     _SVTrack(self);
     _SVApplyBackgroundPolicy(self);
     _SVRemember(volume, self);
     float out = volume;
-    if (_SVActive && !_SVPreferPCM && !_SVForcePCM)
+    if (_SVActive && !_SVForcePCM)
         out = _SVClamp(volume) * _SVAppGain;
     _SVPlayerVolume(self, _cmd, out);
     SVDBG(PLAYER, 1 | (_SVPreferPCM << 4), _SVQ16(volume));
@@ -482,11 +484,11 @@ static void _SVEnqueueRenderer(id self, SEL _cmd, CMSampleBufferRef buf) {
     _SVRendererEnqueueOriginal(self, _cmd, buf);
 }
 
-// @0x1789c / @0x17994 — AVAudioPlayer 音量/淡入淡出改写
+// @0x1789c / @0x17994 — AVAudioPlayer 音量/淡入淡出改写（ForcePCM=汽水线例外）
 static void _SVSetAudio(float volume, AVAudioPlayer *self, SEL _cmd) {
     _SVRemember(volume, self);
     float out = volume;
-    if (_SVActive && !_SVPreferPCM && !_SVForcePCM)
+    if (_SVActive && !_SVForcePCM)
         out = _SVClamp(volume) * _SVAppGain;
     _SVAudioVolume(self, _cmd, out);
     SVDBG(PLAYER, 2 | (_SVPreferPCM << 4), _SVQ16(volume));
@@ -494,7 +496,7 @@ static void _SVSetAudio(float volume, AVAudioPlayer *self, SEL _cmd) {
 static void _SVFade(float volume, id self, SEL _cmd, NSTimeInterval duration) {
     _SVRemember(volume, self);
     float out = volume;
-    if (_SVActive && !_SVPreferPCM && !_SVForcePCM)
+    if (_SVActive && !_SVForcePCM)
         out = _SVClamp(volume) * _SVAppGain;
     _SVAudioFade(self, _cmd, out, duration);
 }
@@ -652,8 +654,12 @@ static OSStatus _SVQueueClose(AudioQueueRef q, Boolean immediate) {
 
 #pragma mark - RemoteIO PCM 族
 
-// @0x1a398 — 读 StreamFormat：'lpcm' + 小端 + float32/int16 + 声道≤32 才接
-// （bindOutput 槽读 Output scope，回调槽读 Input scope）
+// @0x1a398 — 读 StreamFormat：'lpcm' + 小端 + float32/int16 才接。
+// 判定用的「声道变量」语义照原版：交错流 = mChannelsPerFrame（整缓冲逐样本缩放）、
+// 非交错流 = 1（每个 buffer 本来就是单声道，逐 buffer 缩放）；字节判定用 mBytesPerFrame
+// （交错立体声=8，非交错=4）。首轮转写把这条写反了 → 所有格式判死、PCM 缩放全灭
+// （diag 实锤 PCM_CB b=0=formatType 0），2026-12-13 修正。
+// 实际缩放时每 buffer 的声道数在 _SVPCMScaleBuffer 里按同一规则现算。
 static void _SVPCMFormat(SVPCMContext *ctx) {
     AudioStreamBasicDescription asbd;
     memset(&asbd, 0, sizeof(asbd));
@@ -664,15 +670,14 @@ static void _SVPCMFormat(SVPCMContext *ctx) {
                                        0, &asbd, &size);
     BOOL ok = (st == 0 && asbd.mFormatID == 'lpcm' && !(asbd.mFormatFlags & 2));
     int type = 0;
-    UInt32 channels = asbd.mChannelsPerFrame;
-    UInt32 interleaved = (asbd.mFormatFlags & 0x20) == 0;   // non-interleaved 位取反
-    if (interleaved) channels = 1;                    // 交错流按整缓冲缩放
-    if (ok && channels != 0 && channels < 0x21) {
+    UInt32 interleaved = (asbd.mFormatFlags & 0x20) == 0;   // 0x20 = NonInterleaved 位
+    UInt32 chVar = interleaved ? asbd.mChannelsPerFrame : 1;
+    if (ok && chVar != 0 && chVar < 0x21) {
         if ((asbd.mFormatFlags & 1) && asbd.mBitsPerChannel == 32
-            && asbd.mBytesPerFrame == channels * 4)
+            && asbd.mBytesPerFrame == chVar * 4)
             type = 1;                                  // float32
         else if (!(asbd.mFormatFlags & 1) && (asbd.mFormatFlags & 4)
-                 && asbd.mBitsPerChannel == 16 && asbd.mBytesPerFrame == channels * 2)
+                 && asbd.mBitsPerChannel == 16 && asbd.mBytesPerFrame == chVar * 2)
             type = 2;                                  // int16
     }
     ctx->channels = asbd.mChannelsPerFrame;
@@ -720,6 +725,11 @@ static void _SVPCMScaleBuffer(float gain, AudioBufferList *ioData, UInt32 frames
 }
 
 // @0x1a1f4 — render callback：先调原回调，再按策略缩放（实时线程：不记日志不碰文件）
+// 【偏离原版】原版在「见过托管播放器且未绑 notify」时放弃缩放（gain 恒 1）——该启发式在
+// 「响声走 RemoteIO、进程里又存在 AVPlayer 对象」的应用（抖音系）上必然失效（diag 实锤）。
+// 三条管线（AVPlayer 音量 / AudioQueue 参数 / RemoteIO 缓冲）样本级互不重叠，
+// 各缩一次不会叠加；汽水型「应用自己把 setVolume 镜像进渲染缓冲」的特例由 ForcePCM
+// 关掉播放器缩放来防叠加。同 unit 的回调/notify 双路仍由 notifySkip 互斥。
 static OSStatus _SVPCMRender(void *refcon, AudioUnitRenderActionFlags *flags,
                              const AudioTimeStamp *ts, UInt32 bus, UInt32 frames,
                              AudioBufferList *ioData) {
@@ -727,9 +737,7 @@ static OSStatus _SVPCMRender(void *refcon, AudioUnitRenderActionFlags *flags,
     OSStatus st = ctx->origCB(ctx->refcon, flags, ts, bus, frames, ioData);
     if (st == 0 && ioData) {
         _SVPCMTotalRendered++;
-        float gain = (!_SVForcePCM && !_SVPreferPCM && _SVManagedPlayerSeen)
-            ? 1.0f : _SVOutputGain();
-        if (!ctx->notifySkip) _SVPCMScaleBuffer(gain, ioData, frames, ctx);
+        if (!ctx->notifySkip) _SVPCMScaleBuffer(_SVOutputGain(), ioData, frames, ctx);
     }
     return st;
 }
@@ -739,8 +747,7 @@ static OSStatus _SVPCMRenderNotify(void *refcon, AudioUnitRenderActionFlags *fla
                                    const AudioTimeStamp *ts, UInt32 bus, UInt32 frames,
                                    AudioBufferList *ioData) {
     if (bus == 0 && flags && (*flags & 8) && !(*flags & 0x100) && ioData) {
-        float gain = _SVPreferPCM ? _SVOutputGain() : 1.0f;
-        _SVPCMScaleBuffer(gain, ioData, frames, refcon);
+        _SVPCMScaleBuffer(_SVOutputGain(), ioData, frames, refcon);
     }
     return 0;
 }
@@ -753,15 +760,12 @@ static void _SVPCMRefresh(AudioUnit unit) {
     pthread_mutex_unlock(&_SVPCMLock);
 }
 
-// @0x1ac4c — RemoteIO 最终输出绑定：无队列/无托管 player/非 ForcePCM 时
-// 挂 render notify → _SVPreferPCM=1 → 策略同步；成功后同 unit 的回调槽让位给 notify
+// @0x1ac4c — RemoteIO 最终输出绑定：挂 render notify → _SVPreferPCM=1 → 策略同步。
+// 【偏离原版】原版在「无队列且没见过托管播放器」才绑——抖音系（有 AVPlayer 对象但响声走
+// RemoteIO）被这道门挡死（diag 实锤 PCMBIND 从未出现）。托管/队列与 RemoteIO 是不同管线，
+// 同时缩放不叠加，故撤掉这两道门；ForcePCM（汽水）保留不绑。
 static void _SVPCMBindOutput(AudioUnit unit) {
-    if (_SVForcePCM || !_SVUnitAddRenderNotify || _SVManagedPlayerSeen) return;
-    BOOL hasQueues = NO;
-    pthread_mutex_lock(&_SVOutputLock);
-    for (int i = 0; i < 64; i++) if (_SVQueues[i]) { hasQueues = YES; break; }
-    pthread_mutex_unlock(&_SVOutputLock);
-    if (hasQueues) return;
+    if (_SVForcePCM || !_SVUnitAddRenderNotify) return;
 
     AudioComponent comp = AudioComponentInstanceGetComponent(unit);
     if (!comp) return;

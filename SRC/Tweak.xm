@@ -122,13 +122,18 @@ static void SVLogVolumeButtonSelectors(void) {
                         SVDiagLog(@"notify changed -> reloadSettings");
                         [_SVController reloadSettings];
                     });
-                // 应用侧调试中继（沙盒 app 写不了共享日志；事件码经 notify state 带过来）
-                notify_register_dispatch(SVDIAG_RELAY_NAME.UTF8String, &tok,
-                    dispatch_get_main_queue(), ^(int t) {
-                        unsigned long long s = 0;
-                        if (notify_get_state(t, &s) == 0 && (s >> 63) & 1)
-                            SVDiagRelayLog(s, _SVBundleForPID((pid_t)(s & 0x1FFFF)));
-                    });
+                // 应用侧调试中继（沙盒 app 写不了共享日志；事件码经 notify state 带过来，
+                // 每个事件一个独立 notify 名 <relay>.<event>，防相邻事件覆盖 state 槽）
+                for (uint32_t ev = 1; ev <= 15; ev++) {
+                    NSString *relayName =
+                        [NSString stringWithFormat:@"%@.%u", SVDIAG_RELAY_NAME, ev];
+                    notify_register_dispatch(relayName.UTF8String, &tok,
+                        dispatch_get_main_queue(), ^(int t) {
+                            unsigned long long s = 0;
+                            if (notify_get_state(t, &s) == 0 && (s >> 63) & 1)
+                                SVDiagRelayLog(s, _SVBundleForPID((pid_t)(s & 0x1FFFF)));
+                        });
+                }
                 notify_register_dispatch(SV_NOTIF_OPEN.UTF8String, &tok,
                     dispatch_get_main_queue(), ^(int t) {
                         SVDiagLog(@"notify open -> show");

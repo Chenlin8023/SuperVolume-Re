@@ -95,18 +95,27 @@ void SVDiagLog(NSString *fmt, ...) {
 
 #pragma mark - 应用进程 → SpringBoard 中继
 
+// 每个事件一个独立 notify 名（<relay>.<event>）：Darwin state 是单槽，
+// 共用一名时相邻事件的 set/post 会互相覆盖，SpringBoard 读到的是后发事件的值
+// （首轮实测 TICK 行全被 TICK2 盖掉）。分开名字后各读各的槽，竞态消失。
 void SVDiagRelay(uint32_t event, uint32_t a, uint32_t b) {
-    static int token = -1;
+    static int tokens[128];
+    static BOOL tried[128];
     static uint32_t counts[128];
     if (event == 0 || event >= 128) return;
     uint32_t n = counts[event]++;
     if (n >= 6 && n % 64 != 0) return;  // 防刷屏：同一事件前 6 次必发，之后每 64 次一次
-    if (token < 0 && notify_register_check(SVDIAG_RELAY_NAME.UTF8String, &token) != 0) return;
+    if (!tried[event]) {
+        tried[event] = YES;
+        NSString *name = [NSString stringWithFormat:@"%@.%u", SVDIAG_RELAY_NAME, event];
+        if (notify_register_check(name.UTF8String, &tokens[event]) != 0) tokens[event] = -1;
+    }
+    if (tokens[event] < 0) return;
     uint64_t state = 0x8000000000000000ULL | ((uint64_t)(event & 0x7F) << 49)
                    | ((uint64_t)(b & 0xFFFF) << 33) | ((uint64_t)(a & 0xFFFF) << 17)
                    | ((uint64_t)getpid() & 0x1FFFF);
-    notify_set_state(token, (int64_t)state);
-    notify_post(SVDIAG_RELAY_NAME.UTF8String);
+    notify_set_state(tokens[event], (int64_t)state);
+    notify_post([[NSString stringWithFormat:@"%@.%u", SVDIAG_RELAY_NAME, event] UTF8String]);
 }
 
 void SVDiagRelayLog(uint64_t state, NSString *bundle) {
