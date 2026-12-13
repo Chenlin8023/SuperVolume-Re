@@ -17,26 +17,50 @@ static void SVVolumeSummon(NSString *reason) {
     else [_SVController resetTimer];
 }
 
-// 【调试期自证】UIWindow sendEvent 里出现 ≥2 根手指时记录——判定双指触摸是否到达 SpringBoard 窗口
+// 【改动 A】窗口事件观察挂钩：SpringBoard 所有窗口的触摸都经过 UIWindow sendEvent:。
+// 只在原实现之前做观察（见 SVHUD.m _SVObserveWindowEvent），事件照常派发。
 static void (*_SVOrigSendEvent)(id, SEL, UIEvent *);
-static void _SVProbeSendEvent(UIWindow *wnd, SEL _cmd, UIEvent *event) {
-    NSSet *touches = event.allTouches;
-    if (touches.count >= 2) {
-        static NSTimeInterval last = -1;
-        NSTimeInterval now = NSProcessInfo.processInfo.systemUptime;
-        if (now - last >= 0.5) {
-            last = now;
-            UITouch *t = touches.anyObject;
-            SVDiagLog(@"multi-touch count=%lu window=%@ view=%@", (unsigned long)touches.count,
-                      NSStringFromClass(t.window.class), NSStringFromClass(t.view.class));
-        }
-    }
+static void _SVObserveSendEvent(UIWindow *wnd, SEL _cmd, UIEvent *event) {
+    _SVObserveWindowEvent(wnd, event);
     _SVOrigSendEvent(wnd, _cmd, event);
 }
-static void SVInstallTouchProbe(void) {
+static void SVInstallWindowEventObserver(void) {
     Class cls = objc_getClass("UIWindow");
     // 类不存在就不挂钩：原实现指针为空时再挂钩会让所有窗口事件无人处理
-    if (cls) MSHookMessageEx(cls, @selector(sendEvent:), (IMP)_SVProbeSendEvent, (IMP *)&_SVOrigSendEvent);
+    if (cls) MSHookMessageEx(cls, @selector(sendEvent:), (IMP)_SVObserveSendEvent, (IMP *)&_SVOrigSendEvent);
+}
+
+// 【改动 A】音量按键：三条来源汇到 SVVolumeSummon（选择器名取自设备 probe 日志，
+// 音量已到最大/最小时按键不产生音量变化也能呼出）
+static void (*_SVOrigVolumeButton)(id, SEL, NSInteger, BOOL);
+static void _SVHookVolumeButton(id self, SEL _cmd, NSInteger type, BOOL down) {
+    if (down) SVVolumeSummon(@"SBVolumeControl");
+    _SVOrigVolumeButton(self, _cmd, type, down);
+}
+static void (*_SVOrigVolumeInc)(id, SEL, id);
+static void (*_SVOrigVolumeDec)(id, SEL, id);
+static void _SVHookVolumeInc(id self, SEL _cmd, id sender) {
+    SVVolumeSummon(@"hardkey.inc");
+    _SVOrigVolumeInc(self, _cmd, sender);
+}
+static void _SVHookVolumeDec(id self, SEL _cmd, id sender) {
+    SVVolumeSummon(@"hardkey.dec");
+    _SVOrigVolumeDec(self, _cmd, sender);
+}
+static void SVInstallVolumeButtonHooks(void) {
+    Class ctrl = objc_getClass("SBVolumeControl");
+    SEL sel = @selector(handleVolumeButtonWithType:down:);
+    if (ctrl && [ctrl instancesRespondToSelector:sel])
+        MSHookMessageEx(ctrl, sel, (IMP)_SVHookVolumeButton, (IMP *)&_SVOrigVolumeButton);
+    else
+        SVDiagLog(@"volume button hook skipped (SBVolumeControl)");
+    // 硬键动作对象：本机 probe 实锤存在 volumeIncreasePress:/volumeDecreasePress:
+    Class btn = objc_getClass("SBVolumeHardwareButton");
+    SEL inc = @selector(volumeIncreasePress:), dec = @selector(volumeDecreasePress:);
+    if (btn && [btn instancesRespondToSelector:inc])
+        MSHookMessageEx(btn, inc, (IMP)_SVHookVolumeInc, (IMP *)&_SVOrigVolumeInc);
+    if (btn && [btn instancesRespondToSelector:dec])
+        MSHookMessageEx(btn, dec, (IMP)_SVHookVolumeDec, (IMP *)&_SVOrigVolumeDec);
 }
 
 // 【调试期自证】把 SpringBoard 里音量按键相关类的方法名写进日志（设备上的真名，不凭记忆写）
@@ -88,6 +112,7 @@ static void SVLogVolumeButtonSelectors(void) {
             // HUD 宿主分支（block 304/341）
             dispatch_async(dispatch_get_main_queue(), ^{
                 _SVController = [[SVHUD alloc] init];
+                _SVStartSwipeObservation();   // 原版：窗口出现/成 key/应用激活即补装双指手势
                 SVDiagLog(@"springboard branch ready controller=%p enabled=%d entries=%lu",
                           _SVController, _SVController.isEnabled,
                           (unsigned long)_SVHUDSavedCount());
@@ -96,6 +121,13 @@ static void SVLogVolumeButtonSelectors(void) {
                     dispatch_get_main_queue(), ^(int t) {
                         SVDiagLog(@"notify changed -> reloadSettings");
                         [_SVController reloadSettings];
+                    });
+                // 应用侧调试中继（沙盒 app 写不了共享日志；事件码经 notify state 带过来）
+                notify_register_dispatch(SVDIAG_RELAY_NAME.UTF8String, &tok,
+                    dispatch_get_main_queue(), ^(int t) {
+                        unsigned long long s = 0;
+                        if (notify_get_state(t, &s) == 0 && (s >> 63) & 1)
+                            SVDiagRelayLog(s, _SVBundleForPID((pid_t)(s & 0x1FFFF)));
                     });
                 notify_register_dispatch(SV_NOTIF_OPEN.UTF8String, &tok,
                     dispatch_get_main_queue(), ^(int t) {
@@ -140,8 +172,9 @@ static void SVLogVolumeButtonSelectors(void) {
                     pollLast = v;
                 }];
                 [NSRunLoop.mainRunLoop addTimer:poll forMode:NSRunLoopCommonModes];
-                // 【调试期自证】多指触摸观察 + 音量键类的方法名探测（SVDiag.h；排障收尾后移除）
-                SVInstallTouchProbe();
+                // 【调试期自证】多指触摸观察 + 音量键钩子（SVDiag.h；排障收尾后移除）
+                SVInstallWindowEventObserver();
+                SVInstallVolumeButtonHooks();
                 dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC),
                                dispatch_get_main_queue(), ^{ SVLogVolumeButtonSelectors(); });
                 // ProtectedDataWillBecomeUnavailable（block 333，体 TODO）
@@ -151,6 +184,9 @@ static void SVLogVolumeButtonSelectors(void) {
             return;  // 惰性进程（@0x4927-0x4928）
         } else {
             // 音频引擎分支：全部在 AudioHooks.m
+            // 沙盒应用写不了共享日志目录，兜底路径只会把文件丢进应用容器 → 关掉文件日志，
+            // 自证改走 SVDiagRelay 事件码（SpringBoard 收录进 diag.log）
+            SVDiagSetFileLogging(NO);
             _SVBundle = bundle;
             _SVForcePCM = [bundle isEqualToString:@"com.soda.music"];
             SVAudioEngineInstall();

@@ -39,10 +39,13 @@ static int _SVGestureStatePublish(NSString *channel, int *token, BOOL value) {
         (int64_t)(0x8000000000000000ULL | (value ? 1 : 0)));
 }
 
-// @0x4914（体 TODO：窗口横竖判定精读；近似：主屏宽>高 视为横屏）
+// @0x4914 — 横屏判定：窗口所在 scene 的 effectiveGeometry.interfaceOrientation ∈ {3,4}
+// （原版经 _UIInterfaceOrientationIsLandscape：LandscapeRight=3 / LandscapeLeft=4）
 BOOL _SVWindowLandscape(UIWindow *window) {
-    CGRect b = [UIScreen mainScreen].bounds;
-    return window.bounds.size.width > window.bounds.size.height && b.size.width > b.size.height;
+    UIWindowScene *scene = window.windowScene;
+    if (!scene) return NO;
+    UIInterfaceOrientation o = scene.effectiveGeometry.interfaceOrientation;
+    return o == UIInterfaceOrientationLandscapeLeft || o == UIInterfaceOrientationLandscapeRight;
 }
 
 // 呼出总开关 = appearanceState 通道的 gestureLandscapeState 位
@@ -100,8 +103,10 @@ BOOL _SVGestureLandscapeEnabled(void) {
     return shared;
 }
 
-// @0x4850 — 原版：横屏窗口且"横屏手势"开关关 → 不接收；其余放行。此处一律放行，横屏门放在 handle: 内
+// @0x4850 — 横屏窗口且"横屏手势"开关关 → 不接收（识别器压根不启动，避免横屏游戏误触）
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gr shouldReceiveTouch:(UITouch *)touch {
+    UIWindow *w = touch.window ?: (UIWindow *)touch.view;
+    if (_SVWindowLandscape(w) && !_SVGestureLandscapeEnabled()) return NO;
     return YES;
 }
 

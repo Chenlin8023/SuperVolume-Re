@@ -15,8 +15,8 @@ extern "C" {
 // （AudioHooks.m=纯 ObjC 编译，Tweak.xm=ObjC++；函数符号必须 C 链接）
 void SVAudioEngineInstall(void);
 
-// @0x16b40 — ObjC hook 包装（探测后 MSHookMessageEx，支持类方法）
-void _SVHook(Class cls, const char *sel, IMP newImp, IMP *origOut);
+// @0x16b40 — ObjC hook 包装（探测后 MSHookMessageEx，支持类方法；origOut 收原实现指针）
+void _SVHook(Class cls, const char *sel, IMP newImp, void **origOut);
 
 // substrate 入口（vendor tbd 链接 libsubstrate_roothide；手工声明避免依赖 substrate.h）
 void MSHookFunction(void *symbol, void *replacement, void **original);

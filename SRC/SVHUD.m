@@ -225,12 +225,156 @@ void _SVPublishGestureLandscape(void) {
         (int64_t)(0x8000000000000000ULL | (v && [v boolValue] ? 1 : 0)));
 }
 
+#pragma mark - 窗口事件观察（改动 A：点空白关闭 + 双指下滑呼出）
+
+// 由 Tweak.xm 的 UIWindow sendEvent: 挂钩转入。只观察、不改派发：原事件照常交给窗口。
+// 为什么不用手势识别器：HUD 窗口只有胶囊条大小，条外的"空白"属于别的窗口；
+// 且这台设备上桌面两指触摸被 _UISystemGestureWindow 接走（diag.log 实锤），
+// 挂在普通窗口上的识别器永远只看到单指。
+static NSMapTable<UITouch *, NSDictionary *> *_SVTouchBegins;  // 按下的 touch -> {ts, x, y}
+static BOOL _SVTwoFingerActive;
+static UIWindow *_SVTwoFingerWindow;
+static CGPoint _SVTwoFingerStart, _SVTwoFingerCur;
+static NSTimeInterval _SVHUDShownAt;
+static NSTimeInterval _SVTwoFingerLastPost = -1;
+
+// 触摸点是否落在任一胶囊内（胶囊的 accessibilityIdentifier = bundle）
+static BOOL _SVTouchInCapsule(UIWindow *hudWindow, UITouch *touch) {
+    for (UIView *strip in hudWindow.rootViewController.view.subviews) {
+        for (UIView *cap in strip.subviews) {
+            if (!cap.accessibilityIdentifier.length) continue;
+            if (CGRectContainsPoint(cap.bounds, [touch locationInView:cap])) return YES;
+        }
+    }
+    return NO;
+}
+
+void _SVObserveWindowEvent(UIWindow *wnd, UIEvent *event) {
+    if (!event || event.type != UIEventTypeTouches) return;
+    NSSet<UITouch *> *touches = event.allTouches;
+    if (touches.count == 0) return;
+    UIWindow *hudWindow = _SVController.window;
+    BOOL hudVisible = hudWindow && !hudWindow.isHidden;
+
+    // ---- 双指下滑：质心位移 dy>=70 且 |dx|*1.25<dy（阈值同原版） ----
+    NSInteger active = 0;
+    CGFloat sx = 0, sy = 0;
+    for (UITouch *t in touches) {
+        if (t.window && t.window != wnd) continue;
+        if (t.type != UITouchTypeDirect) continue;
+        if (t.phase == UITouchPhaseEnded || t.phase == UITouchPhaseCancelled) continue;
+        CGPoint p = [t locationInView:wnd];
+        sx += p.x;
+        sy += p.y;
+        active++;
+    }
+    if (active >= 2) {
+        CGPoint c = CGPointMake(sx / active, sy / active);
+        if (!_SVTwoFingerActive) {
+            _SVTwoFingerActive = YES;
+            _SVTwoFingerWindow = wnd;
+            _SVTwoFingerStart = c;
+        }
+        _SVTwoFingerCur = c;
+    } else if (_SVTwoFingerActive && wnd == _SVTwoFingerWindow) {
+        _SVTwoFingerActive = NO;  // 已有手指抬起：结算
+        CGFloat dx = _SVTwoFingerCur.x - _SVTwoFingerStart.x;
+        CGFloat dy = _SVTwoFingerCur.y - _SVTwoFingerStart.y;
+        SVDiagLog(@"two-finger ended dx=%.1f dy=%.1f window=%@", dx, dy,
+                  NSStringFromClass(wnd.class));
+        NSTimeInterval now = NSProcessInfo.processInfo.systemUptime;
+        if (dy >= SV_SWIPE_MIN_DY && fabs(dx) * SV_SWIPE_DX_RATIO < dy
+            && !(_SVWindowLandscape(wnd) && !_SVGestureLandscapeEnabled())
+            && (_SVTwoFingerLastPost < 0 || now - _SVTwoFingerLastPost >= SV_SWIPE_THROTTLE)) {
+            _SVTwoFingerLastPost = now;
+            notify_post(SV_NOTIF_OPEN.UTF8String);
+        }
+    }
+    if (!hudVisible) return;
+
+    // ---- 点空白关闭：HUD 显示期间，任何窗口里的单击，只要不在胶囊上 ----
+    if (!_SVTouchBegins) _SVTouchBegins = [NSMapTable strongToStrongObjectsMapTable];
+    for (UITouch *t in touches) {
+        if (t.window && t.window != wnd) continue;
+        if (t.phase == UITouchPhaseBegan) {
+            CGPoint p = [t locationInView:wnd];
+            [_SVTouchBegins setObject:@{@"ts": @(t.timestamp), @"x": @(p.x), @"y": @(p.y)}
+                               forKey:t];
+        } else if (t.phase == UITouchPhaseEnded) {
+            NSDictionary *b = [_SVTouchBegins objectForKey:t];
+            [_SVTouchBegins removeObjectForKey:t];
+            if (!b) continue;
+            CGPoint loc = [t locationInView:wnd];
+            BOOL isTap = (t.timestamp - [b[@"ts"] doubleValue] <= 0.4)
+                && fabs(loc.x - [b[@"x"] doubleValue]) <= 12.0
+                && fabs(loc.y - [b[@"y"] doubleValue]) <= 12.0;
+            // 刚弹出后的极短窗口内不判（避免把触发弹出的那次点击自己算进去）
+            if (isTap && NSProcessInfo.processInfo.systemUptime - _SVHUDShownAt > 0.3
+                && !_SVTouchInCapsule(hudWindow, t)) {
+                SVDiagLog(@"blank tap -> hide window=%@", NSStringFromClass(wnd.class));
+                [_SVController hide];
+            }
+        } else if (t.phase == UITouchPhaseCancelled) {
+            [_SVTouchBegins removeObjectForKey:t];
+        }
+    }
+}
+
+// @0x18dc8 — 全场景全窗口补装（应用激活/场景激活时刷一遍）
+void _SVRefreshAppSwipes(void) {
+    for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+        if (![scene isKindOfClass:[UIWindowScene class]]) continue;
+        for (UIWindow *w in ((UIWindowScene *)scene).windows) _SVInstallAppSwipe(w);
+    }
+}
+
+// @0x11c98 — 进程内一次：窗口出现/成 key 时立即补装；应用激活时全量刷新
+// （SpringBoard 的 refreshLauncher 已有 1s 轮询兜底，这里照原版补齐事件驱动路径）
+void _SVStartSwipeObservation(void) {
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        NSNotificationCenter *nc = NSNotificationCenter.defaultCenter;
+        NSOperationQueue *main = NSOperationQueue.mainQueue;
+        for (NSString *name in @[UIWindowDidBecomeVisibleNotification,
+                                 UIWindowDidBecomeKeyNotification]) {
+            [nc addObserverForName:name object:nil queue:main usingBlock:^(NSNotification *n) {
+                if ([n.object isKindOfClass:[UIWindow class]]) _SVInstallAppSwipe(n.object);
+            }];
+        }
+        for (NSString *name in @[UIApplicationDidBecomeActiveNotification,
+                                 UISceneDidActivateNotification]) {
+            [nc addObserverForName:name object:nil queue:main usingBlock:^(NSNotification *n) {
+                _SVRefreshAppSwipes();
+            }];
+        }
+        _SVRefreshAppSwipes();
+    });
+}
+
 #pragma mark - SVHUD
 
 @implementation SVHUD
 
 // 调试期自证：白名单条目数（SVDiag.h，排障收尾后移除）
 NSUInteger _SVHUDSavedCount(void) { return _SVController ? [_SVController->_entries count] : 0; }
+
+// 调试期：pid → 白名单 bundle（应用侧日志中继用；proc_pidpath 反查 + 缓存）
+NSString *_SVBundleForPID(pid_t pid) {
+    static NSMutableDictionary<NSNumber *, NSString *> *cache;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ cache = [NSMutableDictionary dictionary]; });
+    NSNumber *key = @(pid);
+    NSString *hit = cache[key];
+    if (hit) return hit;
+    for (NSDictionary *e in _SVController->_entries) {
+        NSString *bundle = e[@"bundle"];
+        if ([bundle isKindOfClass:[NSString class]] && _SVProcessMatchesBundle(pid, bundle)) {
+            cache[key] = bundle;
+            return bundle;
+        }
+    }
+    return nil;
+}
 
 // @0x5574
 - (instancetype)init {
@@ -324,17 +468,50 @@ NSUInteger _SVHUDSavedCount(void) { return _SVController ? [_SVController->_entr
         _levels[bundle] = e[@"level"];
         [self publish:bundle level:[e[@"level"] floatValue]
                   mix:[e[@"mix"] boolValue] active:_enabled];
-        // 注册 <bundle>/background 增益回读 token（首次，dispatch_main 队列）… .c:1432-1453
+        // 保存值同步写 <bundle>/defaults 通道（app 进后台回落时读它）
+        [self publish:[bundle stringByAppendingString:SV_CHANNEL_DEF]
+                level:[e[@"level"] floatValue]
+                  mix:[e[@"mix"] boolValue] active:_enabled];
+        // 注册 <bundle>/background 分发（首次，main 队列；app 进后台回落默认增益时，
+        // 面板会话级 levels 同步回落 —— @0x1432-1453 + block 23）
+        NSString *bgChannel = [_SVChannel(bundle) stringByAppendingString:SV_CHANNEL_BG];
+        if (!_tokens[bgChannel]) {
+            NSString *bundleCopy = [bundle copy];
+            int t = -1;
+            if (notify_register_dispatch(bgChannel.UTF8String, &t,
+                                         dispatch_get_main_queue(), ^(int tok) {
+                    [self backgroundResetDefault:bundleCopy];
+                }) == 0) {
+                _tokens[bgChannel] = @(t);
+            }
+        }
     }
-    for (NSDictionary *e in old) {           // 移除消失的 app
+    for (NSDictionary *e in old) {           // 移除消失的 app（@0x1487-1502：defaults 清 0 → 主通道 1.0/无 mix）
         if (![kept containsObject:e[@"bundle"]]) {
-            [self publish:e[@"bundle"] level:0 mix:NO active:NO];
-            [_levels removeObjectForKey:e[@"bundle"]];
+            NSString *bundle = e[@"bundle"];
+            [self publish:[bundle stringByAppendingString:SV_CHANNEL_DEF] level:0 mix:NO active:NO];
+            [self publish:bundle level:0 mix:NO active:NO];
+            [_levels removeObjectForKey:bundle];
         }
     }
     [self publishAll];
     [self.tableView reloadData];
     if (!_enabled || _entries.count == 0) [self hide];
+}
+
+// block 23 @0x8850 — app 进后台回落默认增益：会话级 levels 回落到保存值并重发
+- (void)backgroundResetDefault:(NSString *)bundle {
+    for (NSDictionary *e in _entries) {
+        if ([e[@"bundle"] isEqual:bundle]) {
+            _levels[bundle] = e[@"level"];
+            [self publish:bundle level:[e[@"level"] floatValue]
+                      mix:[e[@"mix"] boolValue] active:_enabled];
+            [self refreshVolumeDisplay];
+            os_log(OS_LOG_DEFAULT, "background reset default app=%{public}@ gain=%.3f",
+                   bundle, [e[@"level"] doubleValue]);
+            break;
+        }
+    }
 }
 
 // @0x8990 — 唯一消失途径：一次性 timer 到点 hide（改"点空白关"就在这层叠加）
@@ -440,12 +617,6 @@ NSUInteger _SVHUDSavedCount(void) { return _SVController ? [_SVController->_entr
         _window.backgroundColor = UIColor.clearColor;
         _window.rootViewController = [UIViewController new];
         _window.rootViewController.view.backgroundColor = UIColor.clearColor;
-        // 【改动 A】点空白处关闭：tap 落在 root view，胶囊区域由 delegate 过滤
-        UITapGestureRecognizer *blankTap =
-            [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(hide)];
-        blankTap.cancelsTouchesInView = NO;
-        blankTap.delegate = self;
-        [_window.rootViewController.view addGestureRecognizer:blankTap];
     }
     if (_window.isHidden) {
         for (UIWindow *w in _window.windowScene.windows)
@@ -460,6 +631,7 @@ NSUInteger _SVHUDSavedCount(void) { return _SVController ? [_SVController->_entr
                                          userInfo:nil repeats:YES];
     [NSRunLoop.mainRunLoop addTimer:_volumeTimer forMode:NSRunLoopCommonModes];
     _openCount++;
+    _SVHUDShownAt = NSProcessInfo.processInfo.systemUptime;  // 点空白判定的起算点
     SVDiagLog(@"show ok running=%lu frame=%@ level=%@", (unsigned long)_runningEntries.count,
               NSStringFromCGRect(_window.frame), @(_window.windowLevel));
 }
@@ -699,19 +871,6 @@ NSUInteger _SVHUDSavedCount(void) { return _SVController ? [_SVController->_entr
 // @0x10790 / @0x108c0（readonly 访问器，供 SpringBoard 侧音量键观察者用）
 - (UIWindow *)window { return _window; }
 - (BOOL)isEnabled { return _enabled; }
-
-// 【改动 A】点空白关闭的胶囊过滤：touch 落在任一胶囊（accessibilityIdentifier=bundle）
-// 上时不接管，交给胶囊自己的单击/双击/拖动手势
-- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gr shouldReceiveTouch:(UITouch *)touch {
-    UIView *v = touch.view;
-    UIView *root = _window.rootViewController.view;
-    while (v) {
-        if (v.accessibilityIdentifier.length && _levels[v.accessibilityIdentifier]) return NO;
-        if (v == root) break;
-        v = v.superview;
-    }
-    return YES;
-}
 
 // 遗留表格数据源：cellForRowAtIndexPath @0xf450 完整体（SVVolumeSlider 行）TODO 转写；
 // 此最小实现保证遗留 UI（从不入窗）reloadData 不缺协议方法

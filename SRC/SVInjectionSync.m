@@ -36,12 +36,11 @@ static dispatch_once_t _ApelinBootstrapRoot_once;
 // → 取到该分量为止的前缀 join 回来（roothide jbroot 根；不写死 /var/jb —— AGENTS 硬规则 4）
 static NSString *ApelinBootstrapRoot(void) {
     dispatch_once(&_ApelinBootstrapRoot_once, ^{
-        // 已知缺陷（本轮不改，留待 HUD 排障后单独修）：这里传的是栈上局部变量的地址，
-        // dladdr 解析不到自身映像 → jbroot 根恒空 → 过滤清单永不更新。
-        // 修法：用自身映像内的静态数据做锚点 dladdr(&anchor, &info)。
+        // 锚点必须在自身映像内：先前误传栈上局部变量地址，dladdr 解析不到 →
+        // jbroot 根恒空 → 过滤清单永不更新（diag.log "bootstrap root unresolved" 实锤）。
+        // 原版用二进制内的静态符号；这里用自身函数地址，等价且不依赖额外符号。
         Dl_info info;
-        __block const void *anchor = &ApelinBootstrapRoot;
-        if (dladdr(&anchor, &info) && info.dli_fname) {
+        if (dladdr((void *)&ApelinBootstrapRoot, &info) && info.dli_fname) {
             NSString *self_path = [NSString stringWithUTF8String:info.dli_fname];
             NSArray *parts = [self_path componentsSeparatedByString:@"/"];
             for (NSUInteger i = 0; i < parts.count; i++) {
@@ -75,11 +74,14 @@ static NSString *SVSyncFilterPath(void) {
 }
 
 // @0x4244 — 读 apps → 校验 → 原子重写 TweakInject filter（不变则跳过写盘）
+// 【偏离原版的止血开关】总开关(enabled)关 → 白名单全部暂不注入，filter 收回为仅
+// SpringBoard：已注入的应用重启后即脱离插件，等于 GUI 级紧急止损（白名单页二期才有增删）。
 static void SVSyncFilter(void) {
     @autoreleasepool {
         NSString *prefPath = SVSyncPreferencesPath();
-        id apps = nil;
-        if (prefPath) apps = [NSDictionary dictionaryWithContentsOfFile:prefPath][@"apps"];
+        NSDictionary *prefs = prefPath ? [NSDictionary dictionaryWithContentsOfFile:prefPath] : nil;
+        id apps = prefs[@"apps"];
+        id enabledVal = prefs[@"enabled"];
         if (!apps) {
             // 回退：CFPreferences 以 mobile 用户身份读（root daemon 无 user session）
             CFPreferencesSynchronize((__bridge CFStringRef)@"com.xx.superVolume",
@@ -88,6 +90,11 @@ static void SVSyncFilter(void) {
                 (__bridge CFStringRef)@"apps",
                 (__bridge CFStringRef)@"com.xx.superVolume",
                 (__bridge CFStringRef)@"mobile", kCFPreferencesAnyHost));
+            if (!enabledVal)
+                enabledVal = CFBridgingRelease(CFPreferencesCopyValue(
+                    (__bridge CFStringRef)@"enabled",
+                    (__bridge CFStringRef)@"com.xx.superVolume",
+                    (__bridge CFStringRef)@"mobile", kCFPreferencesAnyHost));
         }
         if (!apps) {
             os_log_error(_SVSyncLog, "preferences unavailable; retaining injection filter");
@@ -104,6 +111,11 @@ static void SVSyncFilter(void) {
         NSCharacterSet *allowed = [NSCharacterSet
             characterSetWithCharactersInString:SYNC_BUNDLE_ALLOWED];
         NSCharacterSet *banned = allowed.invertedSet;
+        BOOL injectApps = enabledVal ? [enabledVal boolValue] : YES;
+        if (!injectApps) {
+            SVDiagLog(@"master switch off -> filter baseline only");
+            os_log_error(_SVSyncLog, "master switch off; injection filter baseline only");
+        } else {
         for (id item in apps) {
             if (bundles.count > SYNC_MAX_APPS) return;  // 超限：整轮放弃
             if (![item isKindOfClass:[NSDictionary class]]) continue;
@@ -116,6 +128,7 @@ static void SVSyncFilter(void) {
                 continue;  // 非法或排除名单 → 跳过该条
             }
             [bundles addObject:bundle];
+        }
         }
         NSArray *sorted = [[bundles allObjects] sortedArrayUsingSelector:@selector(compare:)];
 

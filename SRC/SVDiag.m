@@ -19,9 +19,13 @@ static dispatch_queue_t SVDiagQueue(void) {
 
 static NSString *_SVDiagTag = @"?";
 static NSString *_SVDiagPath;
+static BOOL _SVDiagFileOn = YES;
 
 void SVDiagSetTag(NSString *tag) { _SVDiagTag = [tag copy] ?: @"?"; }
 NSString *SVDiagActivePath(void) { return _SVDiagPath; }
+// 沙盒应用进程关掉文件落盘：共享目录写不进，兜底路径会把日志文件丢进应用自己的
+// 容器（Documents/tmp）。应用进程的自证只走 SVDiagRelay 中继。
+void SVDiagSetFileLogging(BOOL on) { _SVDiagFileOn = on; }
 
 // 候选目录：主目录 → 进程 home/Documents → 进程临时目录
 static NSArray *SVDiagCandidates(void) {
@@ -66,6 +70,7 @@ static void SVDiagWrite(NSString *line) {
 }
 
 void SVDiagLog(NSString *fmt, ...) {
+    if (!_SVDiagFileOn) return;
     va_list ap;
     va_start(ap, fmt);
     NSString *msg = [[NSString alloc] initWithFormat:fmt arguments:ap];
@@ -86,4 +91,33 @@ void SVDiagLog(NSString *fmt, ...) {
     } else {
         dispatch_sync(SVDiagQueue(), blk);
     }
+}
+
+#pragma mark - 应用进程 → SpringBoard 中继
+
+void SVDiagRelay(uint32_t event, uint32_t a, uint32_t b) {
+    static int token = -1;
+    static uint32_t counts[128];
+    if (event == 0 || event >= 128) return;
+    uint32_t n = counts[event]++;
+    if (n >= 6 && n % 64 != 0) return;  // 防刷屏：同一事件前 6 次必发，之后每 64 次一次
+    if (token < 0 && notify_register_check(SVDIAG_RELAY_NAME.UTF8String, &token) != 0) return;
+    uint64_t state = 0x8000000000000000ULL | ((uint64_t)(event & 0x7F) << 49)
+                   | ((uint64_t)(b & 0xFFFF) << 33) | ((uint64_t)(a & 0xFFFF) << 17)
+                   | ((uint64_t)getpid() & 0x1FFFF);
+    notify_set_state(token, (int64_t)state);
+    notify_post(SVDIAG_RELAY_NAME.UTF8String);
+}
+
+void SVDiagRelayLog(uint64_t state, NSString *bundle) {
+    static NSString *const names[] = {
+        @"?", @"LOAD", @"STATE", @"QUEUE", @"PCM_CB", @"PCM_BIND", @"?", @"TICK", @"TICK2",
+        @"PLAYER", @"SESSION", @"POLICY", @"REPAIR", @"FG", @"STARTUP", @"LIFECYCLE",
+    };
+    uint32_t pid = state & 0x1FFFF;
+    uint32_t a = (state >> 17) & 0xFFFF;
+    uint32_t b = (state >> 33) & 0xFFFF;
+    uint32_t event = (state >> 49) & 0x7F;
+    NSString *name = event < 16 ? names[event] : [NSString stringWithFormat:@"EV%u", event];
+    SVDiagLog(@"relay %@ [%@] a=%u b=%u (0x%04x 0x%04x)", name, bundle ?: @"?", a, b, a, b);
 }

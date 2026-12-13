@@ -41,6 +41,7 @@
 - (void)publish:(NSString *)channel level:(float)level mix:(BOOL)mix active:(BOOL)active;
 - (void)publishAll;
 - (void)reloadSettings;
+- (void)backgroundResetDefault:(NSString *)bundle;   // app 进后台回落默认增益（block 23）
 - (void)resetTimer;
 - (void)syncRunningEntries;
 - (void)show;
@@ -66,6 +67,17 @@ extern "C" {
 // 调试期自证：白名单条目数（SVDiag.h，排障收尾后移除）
 NSUInteger _SVHUDSavedCount(void);
 float _SVMediaVolume(void);
+// UIWindow sendEvent: 挂钩转入的窗口事件观察（点空白关闭 + 双指下滑呼出）
+void _SVObserveWindowEvent(UIWindow *wnd, UIEvent *event);
+// 双指下滑手势安装（SpringBoard 与 app 共用；@0x64d0/@0x11c98/@0x18dc8）
+void _SVInstallAppSwipe(UIWindow *win);
+void _SVStartSwipeObservation(void);
+void _SVRefreshAppSwipes(void);
+// 横屏判定与横屏手势开关（SVGesture.m）
+BOOL _SVWindowLandscape(UIWindow *window);
+BOOL _SVGestureLandscapeEnabled(void);
+// 调试期：pid → 白名单 bundle（应用侧日志中继用；排障收尾后移除）
+NSString *_SVBundleForPID(pid_t pid);
 #ifdef __cplusplus
 }
 #endif
