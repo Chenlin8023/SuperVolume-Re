@@ -10,7 +10,8 @@
 //     AudioQueue 改 SetParameter；RemoteIO (ouic) 走 render callback/notify 逐样本缩放
 //   · _SVActive = 该 app 的 mix 接管位（state bit62，HUD 按 app 的 mix 偏好下发）
 //   · 接管关 → _SVRestoreAll 恢复 base；接管开 → 全量重灌 base×gain
-//   · 汽水音乐(com.soda.music) _SVForcePCM=1：强制 PCM 线，跳过 setVolume 改写
+//   · 【本轮移除】原版汽水音乐 _SVForcePCM 特例（关播放器/队列缩放只走 PCM）——管线分析定案
+//     三管线互不重叠后特例失去依据；汽水回归标准路径
 //   · 被 MSHookFunction 挂掉的 C 函数只能经原函数指针调用（_SVQueueSet 等），
 //     函数体内直接调函数名 = 无限递归（栈溢出闪退）
 //   · PCM 槽位两个标志：+0x24 notifySkip（缩放让位给 notify 路径）/ +0x25 bindSlot
@@ -35,8 +36,9 @@
 
 os_log_t _SVLog;
 NSString *_SVBundle;
-BOOL _SVForcePCM;                 // com.soda.music 专用
-static BOOL _SVPreferPCM;                // RemoteIO 最终输出绑定成功后置 1
+// 【本轮移除】_SVForcePCM（com.soda.music 特例）：原版对汽水关掉播放器/队列缩放只走 PCM。
+// 管线重叠分析定案三条管线样本级互不重叠后，特例失去依据；汽水回归标准路径。
+static BOOL _SVPreferPCM;                // RemoteIO 最终输出绑定成功后置 1（信息位）
 static BOOL _SVManagedPlayerSeen;        // 见过 AVPlayer/AVAudioPlayer/Renderer
 static volatile BOOL _SVActive;          // state bit62（本 app 是否被插件接管）
 static BOOL _SVMix;                      // _SVActive && 总开关（bit62 && bit16）
@@ -156,8 +158,8 @@ static float _SVClamp(float v) {
 // @0x190c8 — 输出增益：接管中用 AppGain，否则 1.0
 static float _SVOutputGain(void) { return _SVActive ? _SVAppGain : 1.0f; }
 
-// @0x1a160 — AudioQueue 增益：ForcePCM 时不动队列音量
-static float _SVQueueGain(void) { return _SVForcePCM ? 1.0f : _SVOutputGain(); }
+// @0x1a160 — AudioQueue 增益（原版在 ForcePCM 时恒 1；特例已移除，队列照常缩放）
+static float _SVQueueGain(void) { return _SVOutputGain(); }
 
 // @0x1c13c — 首次见到 player：记 base=当前 volume，入弱表
 static void _SVTrack(id player) {
@@ -230,7 +232,7 @@ static AVAudioSessionCategoryOptions _SVOptions(NSString *category, NSString *mo
     return options;
 }
 
-// @0x1b7ec — 对单个 player 重灌 base×gain（ForcePCM=汽水线例外：应用自己镜像音量）
+// @0x1b7ec — 对单个 player 重灌 base×gain
 // 【偏离原版】原版 preferPCM 时不再缩放播放器——PCM 管线放开后两条线样本级不重叠，
 // 同时缩放不叠加，此处不再让位。
 static void _SVApply(id player) {
@@ -238,8 +240,7 @@ static void _SVApply(id player) {
     NSNumber *base = objc_getAssociatedObject(player, &_SVBaseKey);
     if (!base) return;
     float b = base.floatValue;
-    float factor = _SVForcePCM ? 1.0f : _SVAppGain;
-    float out = b * factor;
+    float out = b * _SVAppGain;
     if ([player isKindOfClass:[AVPlayer class]]) {
         _SVApplyBackgroundPolicy(player);
         _SVPlayerVolume(player, @selector(setVolume:), out);
@@ -359,7 +360,7 @@ static void _SVReadStateFrom(int token) {
     if (mix && enabled) _SVRepairMix(AVAudioSession.sharedInstance);
     os_log(_SVLog, "state active=%d gain=%.3f mix=%d", _SVActive, _SVAppGain, enabled);
     SVDBG(STATE, 1 | (mix << 1) | (_SVMix << 2) | (enabled << 3) | (_SVPreferPCM << 4)
-              | (_SVForcePCM << 5) | (_SVManagedPlayerSeen << 6)
+              | (_SVManagedPlayerSeen << 6)
               | ((token == _SVDefaultToken) << 7), _SVQ16(_SVAppGain));
     dispatch_async(dispatch_get_main_queue(), ^{ _SVShowStartupHUD(); });   // block 469 @0x1be38
 }
@@ -400,13 +401,13 @@ static void _SVPCMDiagnostics(void) {
 
 #pragma mark - AVPlayer / AVAudioPlayer / Renderer hook 替身
 
-// @0x16bb0 — setVolume: 改写为 base×gain（ForcePCM=汽水线例外）
+// @0x16bb0 — setVolume: 改写为 base×gain
 static void _SVSetPlayer(float volume, AVPlayer *self, SEL _cmd) {
     _SVTrack(self);
     _SVApplyBackgroundPolicy(self);
     _SVRemember(volume, self);
     float out = volume;
-    if (_SVActive && !_SVForcePCM)
+    if (_SVActive)
         out = _SVClamp(volume) * _SVAppGain;
     _SVPlayerVolume(self, _cmd, out);
     SVDBG(PLAYER, 1 | (_SVPreferPCM << 4), _SVQ16(volume));
@@ -484,11 +485,11 @@ static void _SVEnqueueRenderer(id self, SEL _cmd, CMSampleBufferRef buf) {
     _SVRendererEnqueueOriginal(self, _cmd, buf);
 }
 
-// @0x1789c / @0x17994 — AVAudioPlayer 音量/淡入淡出改写（ForcePCM=汽水线例外）
+// @0x1789c / @0x17994 — AVAudioPlayer 音量/淡入淡出改写
 static void _SVSetAudio(float volume, AVAudioPlayer *self, SEL _cmd) {
     _SVRemember(volume, self);
     float out = volume;
-    if (_SVActive && !_SVForcePCM)
+    if (_SVActive)
         out = _SVClamp(volume) * _SVAppGain;
     _SVAudioVolume(self, _cmd, out);
     SVDBG(PLAYER, 2 | (_SVPreferPCM << 4), _SVQ16(volume));
@@ -496,7 +497,7 @@ static void _SVSetAudio(float volume, AVAudioPlayer *self, SEL _cmd) {
 static void _SVFade(float volume, id self, SEL _cmd, NSTimeInterval duration) {
     _SVRemember(volume, self);
     float out = volume;
-    if (_SVActive && !_SVForcePCM)
+    if (_SVActive)
         out = _SVClamp(volume) * _SVAppGain;
     _SVAudioFade(self, _cmd, out, duration);
 }
@@ -765,7 +766,7 @@ static void _SVPCMRefresh(AudioUnit unit) {
 // RemoteIO）被这道门挡死（diag 实锤 PCMBIND 从未出现）。托管/队列与 RemoteIO 是不同管线，
 // 同时缩放不叠加，故撤掉这两道门；ForcePCM（汽水）保留不绑。
 static void _SVPCMBindOutput(AudioUnit unit) {
-    if (_SVForcePCM || !_SVUnitAddRenderNotify) return;
+    if (!_SVUnitAddRenderNotify) return;
 
     AudioComponent comp = AudioComponentInstanceGetComponent(unit);
     if (!comp) return;
@@ -1092,7 +1093,7 @@ void SVAudioEngineInstall(void) {
             pthread_mutex_unlock(&_SVPCMLock);
             SVDBG(TICK, (uint32_t)(_SVPlayers.count & 0xFF)
                     | ((uint32_t)(_SVRenderers.count & 0xFF) << 8),
-                  (uint32_t)(_SVPreferPCM ? 1 : 0) | ((_SVForcePCM ? 1 : 0) << 1)
+                  (uint32_t)(_SVPreferPCM ? 1 : 0)
                   | ((_SVManagedPlayerSeen ? 1 : 0) << 2) | ((_SVActive ? 1 : 0) << 3)
                   | ((uint32_t)(queues & 0xF) << 4));
             SVDBG(TICK2, (uint32_t)(_SVPCMTotalRendered & 0xFFFF),

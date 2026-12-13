@@ -193,7 +193,6 @@ static void SVLogVolumeButtonSelectors(void) {
             // 自证改走 SVDiagRelay 事件码（SpringBoard 收录进 diag.log）
             SVDiagSetFileLogging(NO);
             _SVBundle = bundle;
-            _SVForcePCM = [bundle isEqualToString:@"com.soda.music"];
             SVAudioEngineInstall();
         }
     }

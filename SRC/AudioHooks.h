@@ -5,7 +5,6 @@
 
 extern os_log_t _SVLog;
 extern NSString *_SVBundle;
-extern BOOL _SVForcePCM;
 
 #ifdef __cplusplus
 extern "C" {
