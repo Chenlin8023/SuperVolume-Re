@@ -5,6 +5,57 @@
 #import "SVHUD.h"
 #import "AudioHooks.h"
 #import "SVDiag.h"
+#import <objc/runtime.h>
+
+// 【改动 A】音量变化 → 呼出的统一入口：HUD 关着→post /open；开着→只续命
+static void SVVolumeSummon(NSString *reason) {
+    BOOL enabled = _SVController.isEnabled;
+    UIWindow *w = _SVController.window;
+    SVDiagLog(@"volume summon source=%@ enabled=%d hidden=%d", reason, enabled, w.isHidden);
+    if (!enabled) return;
+    if (!w || w.isHidden) notify_post(SV_NOTIF_OPEN.UTF8String);
+    else [_SVController resetTimer];
+}
+
+// 【调试期自证】UIWindow sendEvent 里出现 ≥2 根手指时记录——判定双指触摸是否到达 SpringBoard 窗口
+static void (*_SVOrigSendEvent)(id, SEL, UIEvent *);
+static void _SVProbeSendEvent(UIWindow *wnd, SEL _cmd, UIEvent *event) {
+    NSSet *touches = event.allTouches;
+    if (touches.count >= 2) {
+        static NSTimeInterval last = -1;
+        NSTimeInterval now = NSProcessInfo.processInfo.systemUptime;
+        if (now - last >= 0.5) {
+            last = now;
+            UITouch *t = touches.anyObject;
+            SVDiagLog(@"multi-touch count=%lu window=%@ view=%@", (unsigned long)touches.count,
+                      NSStringFromClass(t.window.class), NSStringFromClass(t.view.class));
+        }
+    }
+    _SVOrigSendEvent(wnd, _cmd, event);
+}
+static void SVInstallTouchProbe(void) {
+    Class cls = objc_getClass("UIWindow");
+    // 类不存在就不挂钩：原实现指针为空时再挂钩会让所有窗口事件无人处理
+    if (cls) MSHookMessageEx(cls, @selector(sendEvent:), (IMP)_SVProbeSendEvent, (IMP *)&_SVOrigSendEvent);
+}
+
+// 【调试期自证】把 SpringBoard 里音量按键相关类的方法名写进日志（设备上的真名，不凭记忆写）
+static void SVLogVolumeButtonSelectors(void) {
+    for (NSString *cls in @[@"SBLockHardwareButtonActions", @"SBVolumeHardwareButton",
+                            @"SBVolumeControl", @"SBVolumeHUDSettings"]) {
+        Class c = objc_getClass(cls.UTF8String);
+        if (!c) { SVDiagLog(@"probe class %@ absent", cls); continue; }
+        unsigned n = 0;
+        Method *ms = class_copyMethodList(c, &n);
+        NSMutableArray *names = [NSMutableArray array];
+        for (unsigned i = 0; i < n; i++) {
+            NSString *s = NSStringFromSelector(method_getName(ms[i]));
+            if ([s localizedCaseInsensitiveContains:@"volume"]) [names addObject:s];
+        }
+        free(ms);
+        SVDiagLog(@"probe %@ volume methods: %@", cls, [names componentsJoinedByString:@" | "]);
+    }
+}
 
 %ctor {
     @autoreleasepool {
@@ -66,27 +117,32 @@
                     userInfo:nil repeats:YES];
                 [NSRunLoop.mainRunLoop addTimer:t forMode:NSRunLoopCommonModes];
                 SVDiagLog(@"springboard observers registered diagPath=%@", SVDiagActivePath());
-                // 【改动 A】系统音量键呼出：私有音量变化通知（音量键/控制中心都会触发）。
-                //   HUD 关着→呼出；开着→仅续命（音量键继续调系统音量看"系"读数）
-                // 通知名修正：实测设备上生效的是 AVSystemController_SystemVolumeDidChangeNotification
-                //   （另一名字全盘只见于本工程旧写法）；两个都监听，去重靠"已显示则只续命"
+                // 【改动 A】系统音量键呼出：HUD 关着→呼出；开着→仅续命（音量键继续调系统音量看"系"读数）。
+                // 两条独立来源汇到 SVVolumeSummon：
+                //   ① AVSystemController 的 NSNotification（设备现役插件的成熟用法；两个已知名字都监听）
+                //   ② 0.2s 轮询系统媒体音量（不依赖通知名；控制中心拖动同样触发）
                 for (NSString *name in @[@"AVSystemController_SystemVolumeDidChangeNotification",
                                           @"AVSystemController_VolumeDidChangeNotification"]) {
-                [NSNotificationCenter.defaultCenter
-                    addObserverForName:name
-                    object:nil queue:[NSOperationQueue mainQueue]
-                    usingBlock:^(NSNotification *n) {
-                        SVDiagLog(@"volume notification %@ enabled=%d hidden=%d", n.name,
-                                  _SVController.isEnabled, _SVController.window.isHidden);
-                        if (!_SVController.isEnabled) return;
-                        UIWindow *w = _SVController.window;
-                        if (!w || w.isHidden) {
-                            notify_post(SV_NOTIF_OPEN.UTF8String);
-                        } else {
-                            [_SVController resetTimer];
-                        }
-                    }];
+                    [NSNotificationCenter.defaultCenter
+                        addObserverForName:name
+                        object:nil queue:[NSOperationQueue mainQueue]
+                        usingBlock:^(NSNotification *n) { SVVolumeSummon(n.name); }];
                 }
+                __block float pollLast = NAN;
+                NSTimer *poll = [NSTimer timerWithTimeInterval:0.2 repeats:YES block:^(NSTimer *t) {
+                    float v = _SVMediaVolume();
+                    if (isnan(v) || isinf(v)) return;
+                    if (!isnan(pollLast) && fabsf(v - pollLast) > 0.0005f) {
+                        SVDiagLog(@"volume poll change %.3f -> %.3f", pollLast, v);
+                        SVVolumeSummon(@"poll");
+                    }
+                    pollLast = v;
+                }];
+                [NSRunLoop.mainRunLoop addTimer:poll forMode:NSRunLoopCommonModes];
+                // 【调试期自证】多指触摸观察 + 音量键类的方法名探测（SVDiag.h；排障收尾后移除）
+                SVInstallTouchProbe();
+                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC),
+                               dispatch_get_main_queue(), ^{ SVLogVolumeButtonSelectors(); });
                 // ProtectedDataWillBecomeUnavailable（block 333，体 TODO）
             });
         } else if ([bundle isEqualToString:@"wiki.qaq.apelin"]

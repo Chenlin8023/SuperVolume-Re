@@ -350,6 +350,8 @@ NSUInteger _SVHUDSavedCount(void) { return _SVController ? [_SVController->_entr
     NSMutableArray *running = [NSMutableArray array];
     NSMutableDictionary *launchTimes = [NSMutableDictionary dictionary];
     NSMutableDictionary *foregroundSince = [NSMutableDictionary dictionary];
+    double nowUnix = NSDate.date.timeIntervalSince1970;
+    double uptime = NSProcessInfo.processInfo.systemUptime;
     for (NSDictionary *e in _entries) {
         NSString *bundle = e[@"bundle"];
         NSString *runChannel = [_SVChannel(bundle) stringByAppendingString:SV_CHANNEL_RUN];
@@ -362,30 +364,46 @@ NSUInteger _SVHUDSavedCount(void) { return _SVController ? [_SVController->_entr
         } else {
             token = tokNum.intValue;
         }
+        // connected 的唯一依据 = /running 信标 pid 存活且进程确为该 bundle（.c:2084-2098）。
+        // 信标由 app 进程内的插件上报 → 没注入/没重启就是"待连接"。
         uint64_t state = 0;
         pid_t pid = 0;
+        BOOL connected = NO;
         if (notify_get_state(token, (uint64_t *)&state) == 0
             && state != 0 && state < 0x80000000) {
             pid = (pid_t)state;
-            if (kill(pid, 0) != 0 || !_SVProcessMatchesBundle(pid, bundle)) pid = 0;
+            if (kill(pid, 0) == 0) connected = _SVProcessMatchesBundle(pid, bundle);
         }
-        if (!pid) pid = _SVFindRunningBundle(bundle);  // 兜底扫描
-        if (pid) {
-            id launch = _SVProcessLaunchTime(pid);
-            if (launch) {
-                NSMutableDictionary *r = [e mutableCopy];
-                r[@"connected"] = @(pid != 0);   // pid 校验过=connected
-                [running addObject:r];
-                launchTimes[bundle] = launch;
-                // <bundle>/foreground 通道：µs 时间戳 > 启动时刻 → foregroundSince[bundle]（.c:2123-2167）
-            }
+        if (!connected) pid = _SVFindRunningBundle(bundle);  // 兜底扫描：只判"在运行"，不改 connected
+        if (pid <= 0 || pid > 0x7fffffff) continue;
+        id launch = _SVProcessLaunchTime(pid);
+        if (!launch) continue;
+        NSMutableDictionary *r = [e mutableCopy];
+        r[@"connected"] = @(connected);
+        [running addObject:r];
+        // 进程启动时刻换算到 uptime 秒（.c:2142-2154）
+        double launchUptime = [launch doubleValue] - (nowUnix - uptime);
+        launchUptime = MAX(0.0, launchUptime);
+        // <bundle>/foreground 通道（µs uptime）不早于进程启动 → foregroundSince（.c:2123-2167）
+        NSString *fgChannel = [_SVChannel(bundle) stringByAppendingString:SV_CHANNEL_FG];
+        tokNum = _tokens[fgChannel];
+        uint64_t fg = 0;
+        if (tokNum || notify_register_check(fgChannel.UTF8String, &token) == 0) {
+            if (tokNum) token = tokNum.intValue;
+            else _tokens[fgChannel] = @(token);
+            if (notify_get_state(token, &fg) == 0 && launchUptime <= (double)fg / 1000000.0)
+                foregroundSince[bundle] = @((double)fg / 1000000.0);
         }
+        launchTimes[bundle] = @(launchUptime);
     }
-    // 排序：有 foreground 的在前，再按启动时间（block .c:2379-2425）
+    // 排序（block @0x9fa8）：有 foreground 的在前；同组按时间升序（有 foreground 的比 foreground 时刻，
+    // 否则比启动时刻）；再按 bundle 名
     [running sortUsingComparator:^NSComparisonResult(NSDictionary *a, NSDictionary *b) {
-        id fa = foregroundSince[a[@"bundle"]], fb = foregroundSince[b[@"bundle"]];
+        NSString *ba = a[@"bundle"], *bb = b[@"bundle"];
+        id fa = foregroundSince[ba], fb = foregroundSince[bb];
         if ((fa != nil) != (fb != nil)) return fa != nil ? NSOrderedAscending : NSOrderedDescending;
-        return [launchTimes[a[@"bundle"]] compare:launchTimes[b[@"bundle"]]];
+        NSComparisonResult c = [(fa ?: launchTimes[ba]) compare:(fb ?: launchTimes[bb])];
+        return c == NSOrderedSame ? [ba compare:bb] : c;
     }];
     if (![_runningEntries isEqualToArray:running]) {
         _runningEntries = running;
@@ -449,10 +467,11 @@ NSUInteger _SVHUDSavedCount(void) { return _SVController ? [_SVController->_entr
 // @0xb27c — 横排竖向胶囊条；透明度改动点 B 在内层 blur/tint 两行
 - (void)renderCapsules {
     if (!_window) return;
+    // 几何常量取自原版反汇编（slices @0xb4b4/0xba3c/bd14/bebc/bf94/c1dc 的 fmov/ldr 立即数）
     CGRect sceneB = _window.windowScene.coordinateSpace.bounds;
     CGFloat availW = sceneB.size.width - 24.0;
-    NSUInteger n = MAX(_runningEntries.count, 1);
-    CGFloat contentW = MIN(availW, n * SV_CAPSULE_STRIDE + 16.0);
+    NSUInteger n = MAX(_runningEntries.count, (NSUInteger)1);
+    CGFloat contentW = MIN(availW, (CGFloat)n * SV_CAPSULE_STRIDE);
     CGFloat y = MAX(SV_PANEL_MIN_Y, sceneB.size.height / 2.0 - 155.0);
     // 【改动 A】水平居中（原版 x=8 固定靠左）
     CGFloat x = MAX((sceneB.size.width - contentW) / 2.0, SV_WINDOW_INSET_X);
@@ -468,12 +487,13 @@ NSUInteger _SVHUDSavedCount(void) { return _SVController ? [_SVController->_entr
     strip.delaysContentTouches = NO;
     strip.directionalLockEnabled = YES;
     strip.showsHorizontalScrollIndicator = NO;
-    strip.contentSize = CGSizeMake(MAX(contentW, _runningEntries.count * SV_CAPSULE_STRIDE),
-                                   SV_PANEL_H);
+    CGFloat scrollW = MAX(contentW, (CGFloat)_runningEntries.count * SV_CAPSULE_STRIDE);
+    strip.contentSize = CGSizeMake(scrollW, SV_PANEL_H);
     [root addSubview:strip];
 
     NSUInteger i = 0;
     for (NSDictionary *e in _runningEntries) {
+        BOOL connected = [e[@"connected"] boolValue];
         UIVisualEffectView *cap = [[UIVisualEffectView alloc] initWithEffect:nil];
         cap.frame = CGRectMake(i * SV_CAPSULE_STRIDE, 0, SV_CAPSULE_W, SV_CAPSULE_H);
         cap.layer.cornerRadius = SV_CAPSULE_RADIUS;
@@ -488,25 +508,30 @@ NSUInteger _SVHUDSavedCount(void) { return _SVController ? [_SVController->_entr
         blur.alpha = _SVHUDBackgroundOpacity();
         blur.userInteractionEnabled = NO;
         [cap.contentView addSubview:blur];
+        // 填充层（tag 910）：frame 由 updateCapsule 按 level 自底向上给出
         UIView *tint = [[UIView alloc] init];
         tint.tag = SV_TAG_TINT;
         // 【改动 B】tint 衬底浓度 ×0.18 → ×0.35（浅色内容上给数字加底）
         tint.backgroundColor = [UIColor colorWithRed:SV_TINT_R green:SV_TINT_G blue:SV_TINT_B
                                                alpha:_SVHUDBackgroundOpacity() * SV_TINT_FACTOR];
         [cap.contentView addSubview:tint];
-        UILabel *pct = [[UILabel alloc] init];
+        // 百分比（tag 911）：原版 frame (1,55,36,24)，胶囊中部
+        UILabel *pct = [[UILabel alloc] initWithFrame:CGRectMake(1, 55, 36, 24)];
         pct.tag = SV_TAG_PERCENT;
+        pct.textAlignment = NSTextAlignmentCenter;
         pct.font = [UIFont monospacedDigitSystemFontOfSize:11 weight:UIFontWeightBold]; // 【改动 B】10→11pt
         pct.adjustsFontSizeToFitWidth = YES;
-        pct.minimumScaleFactor = 0.625;
+        pct.minimumScaleFactor = 0.65;
         pct.textColor = UIColor.labelColor;
         [cap.contentView addSubview:pct];
+        // 应用图标：原版 frame (9,118,20,20)，胶囊底部
         UIImageView *icon = [[UIImageView alloc] initWithImage:_SVAppIcon(e[@"bundle"])];
-        icon.frame = CGRectMake(0, 9, 40, 40);           // 常量见 .c:2994-3007
+        icon.frame = CGRectMake(9, 118, 20, 20);
         icon.layer.cornerRadius = 5.0;
         icon.clipsToBounds = YES;
         [cap.contentView addSubview:icon];
-        UILabel *status = [[UILabel alloc] init];
+        // 系统音量"系NN"（tag 912）：原版 frame (1,30,36,18)，胶囊顶部
+        UILabel *status = [[UILabel alloc] initWithFrame:CGRectMake(1, 30, 36, 18)];
         status.tag = SV_TAG_STATUS;
         status.font = [UIFont monospacedDigitSystemFontOfSize:8 weight:UIFontWeightRegular];
         status.textAlignment = NSTextAlignmentCenter;
@@ -514,10 +539,14 @@ NSUInteger _SVHUDSavedCount(void) { return _SVController ? [_SVController->_entr
         status.adjustsFontSizeToFitWidth = YES;
         status.userInteractionEnabled = NO;
         [cap.contentView addSubview:status];
-        if (![e[@"connected"] boolValue]) {
-            // 【改动 C 说明】"待连接"= 已勾选但该 app 尚未加载插件（未注入/未重启），
-            // 面板备注做语义解释（用户定案：不做分级，仅面板文案）
-            UILabel *pending = [[UILabel alloc] init];
+        cap.isAccessibilityElement = YES;
+        cap.accessibilityLabel = [NSString stringWithFormat:@"%@，%@",
+                                  e[@"name"] ?: e[@"bundle"], connected ? @"已连接" : @"待连接"];
+        cap.accessibilityHint = connected ? SV_STR_FOOTER1 : SV_STR_FOOTER2;
+        if (!connected) {
+            // 【改动 C 说明】"待连接"= 已勾选、应用在运行，但该 app 进程里的插件还没上报在线信标
+            // （未注入 / 注入后没重启）。原版 frame (1,82,36,18)
+            UILabel *pending = [[UILabel alloc] initWithFrame:CGRectMake(1, 82, 36, 18)];
             pending.text = SV_STR_PENDING;
             pending.textAlignment = NSTextAlignmentCenter;
             pending.font = [UIFont systemFontOfSize:10]; // 【改动 B】9→10pt 提可读性
@@ -542,14 +571,15 @@ NSUInteger _SVHUDSavedCount(void) { return _SVController ? [_SVController->_entr
         i++;
     }
     strip.contentInsetAdjustmentBehavior = 2;
-    // 空态（.c:3088-3103）
+    // 原版：滚到最右端（胶囊超出面板宽度时露出最后几个）
+    strip.contentOffset = CGPointMake(MAX(scrollW - strip.bounds.size.width, 0.0), 0);
+    // 空态（.c:3088-3103）：背景 secondarySystemBackgroundColor，文字用默认色（原版不设 textColor）
     if (_runningEntries.count == 0) {
         UILabel *empty = [[UILabel alloc] initWithFrame:root.bounds];
         empty.text = SV_STR_EMPTY;
         empty.numberOfLines = 3;
         empty.textAlignment = NSTextAlignmentCenter;
         empty.font = [UIFont systemFontOfSize:12];
-        empty.textColor = UIColor.secondarySystemBackgroundColor;
         empty.backgroundColor = UIColor.secondarySystemBackgroundColor;
         empty.layer.cornerRadius = 20.0;
         empty.clipsToBounds = YES;
@@ -560,7 +590,8 @@ NSUInteger _SVHUDSavedCount(void) { return _SVController ? [_SVController->_entr
 // @0xcd80 — 系统音量变化(>0.001)即 publishAll 重同步 + 刷新全部胶囊
 - (void)refreshVolumeDisplay {
     float media = _SVMediaVolume();
-    if (!isinf(media) && (!_hasMediaVolume || fabsf(media - _lastMediaVolume) > 0.001)) {
+    if (!isinf(media) && !isnan(media)
+        && (!_hasMediaVolume || fabsf(media - _lastMediaVolume) > 0.001)) {
         _hasMediaVolume = YES;
         _lastMediaVolume = media;
         [self publishAll];

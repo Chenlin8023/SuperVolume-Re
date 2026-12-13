@@ -60,8 +60,12 @@
 // 全局（SpringBoard 进程）
 extern SVHUD *_SVController;
 extern UIWindow *_SVGestureHUDWindow;
-// 调试期自证：白名单条目数（SVDiag.h，排障收尾后移除）
 #ifdef __cplusplus
-extern "C"
+extern "C" {
 #endif
+// 调试期自证：白名单条目数（SVDiag.h，排障收尾后移除）
 NSUInteger _SVHUDSavedCount(void);
+float _SVMediaVolume(void);
+#ifdef __cplusplus
+}
+#endif

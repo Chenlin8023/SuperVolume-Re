@@ -36,7 +36,7 @@ static double _SVHUDDismissSeconds(void) {
     SVDiagSetTag(@"prefs");
     SVDiagLog(@"panel open enabled=%@ apps=%@", _SVRead(SV_KEY_ENABLED), _SVRead(SV_KEY_APPS));
     self.title = @"多路音频控制";
-    self.view.tintColor = [UIColor colorWithRed:0.49 green:0.658 blue:0.622 alpha:0.61];
+    self.view.tintColor = [UIColor colorWithRed:SV_TINT_R green:SV_TINT_G blue:SV_TINT_B alpha:1.0];
     UITableView *table = [self _SVSettingsTable:self.view];
     table.backgroundColor = UIColor.systemGroupedBackgroundColor;
     CGFloat w = MAX(320.0, self.view.bounds.size.width);
@@ -53,10 +53,33 @@ static double _SVHUDDismissSeconds(void) {
     return nil;
 }
 
-// 头部卡片构建（体 TODO：@0x9d8c 之后 _SVSettingsHeader 系列见 .c 未精读区）
+// 头部卡片（原版头图未转写，体 TODO：@0x9d8c 之后 _SVSettingsHeader 系列见 .c 未精读区）。
+// 这里放一枚纯 UIKit 按钮：跨进程 notify_post(/open) 让 SpringBoard 呼出 HUD——
+// 不走 Preference 框架的按钮机制（本面板已因 PS 选择器细节闪退四轮）。
 - (UIView *)_SVSettingsHeader:(CGFloat)width style:(NSInteger)style {
-    UIView *header = [[UIView alloc] initWithFrame:CGRectMake(0, 0, width, 0)];
+    UIView *header = [[UIView alloc] initWithFrame:CGRectMake(0, 0, width, 76)];
+    UIButton *btn = [UIButton buttonWithType:UIButtonTypeSystem];
+    [btn setTitle:@"呼出音量 HUD" forState:UIControlStateNormal];
+    [btn setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
+    btn.titleLabel.font = [UIFont systemFontOfSize:17 weight:UIFontWeightSemibold];
+    btn.backgroundColor = [UIColor colorWithRed:SV_TINT_R green:SV_TINT_G blue:SV_TINT_B alpha:1.0];
+    btn.layer.cornerRadius = 12.0;
+    btn.clipsToBounds = YES;
+    [btn addTarget:self action:@selector(svSummonHUD:) forControlEvents:UIControlEventTouchUpInside];
+    btn.translatesAutoresizingMaskIntoConstraints = NO;
+    [header addSubview:btn];
+    [NSLayoutConstraint activateConstraints:@[
+        [btn.centerXAnchor constraintEqualToAnchor:header.centerXAnchor],
+        [btn.centerYAnchor constraintEqualToAnchor:header.centerYAnchor],
+        [btn.widthAnchor constraintEqualToConstant:220],
+        [btn.heightAnchor constraintEqualToConstant:44],
+    ]];
     return header;
+}
+
+- (void)svSummonHUD:(UIButton *)sender {
+    uint32_t status = notify_post(SV_NOTIF_OPEN.UTF8String);
+    SVDiagLog(@"panel summon button -> notify_post(open) status=%u", status);
 }
 
 // @0x946c — 面板行结构（PSFramework 原生 specifier，无 libprefs 依赖）

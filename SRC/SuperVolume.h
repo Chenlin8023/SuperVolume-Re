@@ -69,9 +69,9 @@
 #define SV_PANEL_H          180.0
 #define SV_PANEL_MIN_Y      60.0
 #define SV_WINDOW_INSET_X   8.0
-#define SV_TINT_R 0.49f
-#define SV_TINT_G 0.658f
-#define SV_TINT_B 0.622f
+#define SV_TINT_R 0.12f   // 原版反汇编立即数：0x3fbeb851eb851eb8 / 0x3fe51eb851eb851f / 0x3fe3851eb851eb85
+#define SV_TINT_G 0.66f   // （此前按反编译文本误读成 0.49/0.658/0.622，已更正）
+#define SV_TINT_B 0.61f
 #define SV_TINT_FACTOR_ORIG 0.18f  // 原版衬底浓度（逆向真值）
 #define SV_TINT_FACTOR      0.35f  // 【改动 B】提浓改善可读性
 
