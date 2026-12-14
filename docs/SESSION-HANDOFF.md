@@ -11,21 +11,21 @@ SpringBoard 单宿主 HUD（横排竖胶囊）+ 白名单应用进程音频引�
 
 ## 2. 当前状态（2026-12-14）
 
-- 代码 head：`83ddaf4`（背景板遮罩滑条+双指开关，0.1.16-re.5）+ 快照见 git log；CI 全绿（首次失败为 runner 容量，重跑过）。
+- 代码 head：`23c9cf4`（卡片化+暖棕衬底，0.1.16-re.6）+ 快照见 git log；CI 全绿。
 - **冒烟候发包**：`artifacts/roothide-package/com.chenlin8023.supervolume.re_0.1.16-re.4_iphoneos-arm64e.deb`
   sha256 `55eccff1…`（5d62855：**背景板结构隔断**——HUD 窗口铺满场景+透明承接层点按关闭，
   回退 re.2/re.3 的 sendEvent 吞并与跨进程通道（应用侧通道实测不可靠且误伤胶囊点击），
   净 -69 行；终审全绿 isa 10/10 + 4/4 auth、plain=0）。
   **待实机冒烟**：抖音视频区点空白关 HUD 不暂停且胶囊仍可调音量 / Sileo 图标 / 语义日志 / 三源/双指/胶囊拖动。
-- **冒烟候发包**：`artifacts/roothide-package/com.chenlin8023.supervolume.re_0.1.16-re.5_iphoneos-arm64e.deb`
-  sha256 `e920bb36…`（83ddaf4，90,430 字节；终审全绿 isa 10/10 + 4/4 auth、plain=0）。
-  **待实机冒烟**：背景板可见（40% 遮罩）/点背景板关 HUD 底层不响应/胶囊只续期/双指开关生效/Sileo 图标。
-  artifacts 已清掉 re.1–re.3 旧包（re.4 事故=装串旧包，diag.log 显示实机跑的仍是 re.2/3 二进制——
-  re.4 的全屏背景板从未上机），只留 0.1.15-re.1 基线 + re.4/re.5。
-  若 re.5 背景板在应用前台仍穿透（SB 窗口跨应用触摸路由存疑）→ fallback = VolMan 同款应用进程内
-  背景板窗口（VolumeManager Tweak.xm:1855-1882：in-process、Alert+100、黑遮罩、不抢 key）。
-- 历史包：`0.1.16-re.4` sha `55eccff1…`（未上机）；`0.1.16-re.3` sha `8cf58034…`（跨进程吞并失败）；
-  `0.1.16-re.2` sha `8d583c74…`（图标✅）；`0.1.15-re.1` sha `45c275bf…`（用户确认达标）。
+- **冒烟候发包**：`artifacts/roothide-package/com.chenlin8023.supervolume.re_0.1.16-re.6_iphoneos-arm64e.deb`
+  sha256 `e3504f8e…`（3f77ad8+23c9cf4，90,826 字节；终审全绿 isa 10/10 + 4/4 auth、plain=0）。
+  re.6 = 卡片化视觉：拦截层全屏透明（点任意空白关闭，0% 卡片隐形仍拦截——用户复测确认）、
+  视觉衬底为胶囊外扩 14/12pt 圆角卡（暖棕 RGB 0.16/0.09/0.04 + 暖描边，浓度=`hudBackdropOpacity`
+  默认 40，面板「卡片背景」组）；「胶囊不透明度」（原背景不透明度）与「卡片背景」独立调节。
+  re.5 全屏背景板实机验证通过（diag 多条 backdrop tap -> hide，用户确认效果很好）。
+- 历史包：`0.1.16-re.5` sha `e920bb36…`（背景板机制验证✅）；`0.1.16-re.4` sha `55eccff1…`（未上机）；
+  `0.1.16-re.3` sha `8cf58034…`（跨进程吞并失败）；`0.1.16-re.2` sha `8d583c74…`（图标✅）；
+  `0.1.15-re.1` sha `45c275bf…`（用户确认达标）。artifacts 只留 0.1.15-re.1 基线 + re.4/5/6。
 - 历史包：`0.1.16-re.4` sha `55eccff1…`（未上机）；`0.1.16-re.3` sha `8cf58034…`（跨进程吞并失败）；
   `0.1.16-re.2` sha `8d583c74…`（图标✅）；`0.1.15-re.1` sha `45c275bf…`（用户确认达标）。
 - **未上源站**——发包/推 Release/合并产品仓库必须先问用户（长期授权只覆盖 CI 出包）。
