@@ -110,33 +110,6 @@ static double _SVHUDDismissSeconds(void) {
     [opacitySlider setProperty:@NO forKey:@"isContinuous"];
     [specs addObject:opacitySlider];
 
-    // 【re.7】卡片背景：暖色玻璃衬底；卡片外触摸仍全屏拦截
-    PSSpecifier *backdropGroup = [PSSpecifier groupSpecifierWithName:@"卡片背景"];
-    [backdropGroup setProperty:@"HUD 显示期间屏幕中部显示一张横向圆角玻璃卡片，"
-        @"暖琥珀衬色浓度默认 40%；卡片外区域无可见遮罩。点卡片以外任意区域或卡片空白处关闭 HUD，"
-        @"触摸不会穿透；点胶囊只续期不关闭。胶囊最多同屏显示 7 个，更多可左右滑动查看。"
-        @"与「胶囊不透明度」独立：胶囊决定本体可读性，卡片决定衬底深浅（0=卡片隐形）。"
-        forKey:@"footerText"];
-    [specs addObject:backdropGroup];
-
-    PSSpecifier *backdropInput = [PSSpecifier preferenceSpecifierNamed:@"卡片背景浓度（%）"
-        target:self set:@selector(setHUDBackdrop:specifier:) get:@selector(readHUDBackdrop:)
-        detail:nil cell:PSEditTextCell edit:nil];
-    backdropInput.identifier = @"SVHUDBackdropInput";
-    [backdropInput setProperty:@40 forKey:@"default"];
-    [backdropInput setProperty:@(UIKeyboardTypeNumberPad) forKey:@"keyboardType"];
-    [specs addObject:backdropInput];
-
-    PSSpecifier *backdropSlider = [PSSpecifier preferenceSpecifierNamed:@"卡片背景"
-        target:self set:@selector(setHUDBackdrop:specifier:) get:@selector(readHUDBackdrop:)
-        detail:nil cell:PSSliderCell edit:nil];
-    backdropSlider.identifier = @"SVHUDBackdropSlider";
-    [backdropSlider setProperty:@0 forKey:@"min"];
-    [backdropSlider setProperty:@100 forKey:@"max"];
-    [backdropSlider setProperty:@YES forKey:@"showValue"];
-    [backdropSlider setProperty:@NO forKey:@"isContinuous"];
-    [specs addObject:backdropSlider];
-
     PSSpecifier *secondsGroup = [PSSpecifier groupSpecifierWithName:@"HUD 自动关闭"];
     [secondsGroup setProperty:@"1–120 秒，默认 5 秒。输入后收起键盘保存，或拖动滑块调整；"
         @"下次呼出面板生效。" forKey:@"footerText"];
@@ -214,10 +187,8 @@ static double _SVHUDDismissSeconds(void) {
         @"（YouTube、爱奇艺需实机验证）\n"
         @"· 混音不保证阻止应用主动暂停或后台挂起\n\n"
         @"背景板\n"
-        @"· HUD 显示期间胶囊条下方衬一张圆角卡片：点卡片外任意区域或卡片空白处关闭 HUD，"
-        @"触摸不会穿透到底层界面\n"
-        @"· 点音量胶囊区域只续期显示时间，不会关闭；卡片浓度见上方「卡片背景」组，"
-        @"胶囊本体浓度用「胶囊不透明度」，两者独立\n\n"
+        @"· HUD 显示期间点屏幕任意空白处（胶囊以外）即关闭，触摸不会穿透到底层界面；"
+        @"点音量胶囊区域只续期显示时间，不会关闭\n\n"
         @"诊断日志\n"
         @"· 运行日志在 /var/mobile/Library/SuperVolumeRe/diag.log"
         @"（各应用的事件汇入同一文件；超过 256KB 自动从头重新记录）\n"
@@ -289,45 +260,6 @@ static double _SVHUDDismissSeconds(void) {
     notify_post(SV_NOTIF_APPEARANCE_CHANGED.UTF8String);
     NSString *twin = [specifier.identifier isEqualToString:@"SVHUDOpacitySlider"]
         ? @"SVHUDOpacityInput" : @"SVHUDOpacitySlider";
-    PSSpecifier *other = [self specifierForID:twin];
-    if (other) [self reloadSpecifier:other];
-}
-
-// 【re.5】背景板遮罩（hudBackdropOpacity 0-100，默认 40；结构同 setHUDOpacity 双 specifier 同步）
-- (id)readHUDBackdrop:(PSSpecifier *)specifier {
-    id v = _SVRead(SV_KEY_BACKDROP_OPACITY);
-    double d = 40.0;
-    if ([v respondsToSelector:@selector(doubleValue)]) d = [v doubleValue];
-    if (isinf(d)) d = 40.0;
-    d = MIN(100.0, MAX(0.0, d));
-    if ([specifier.identifier isEqualToString:@"SVHUDBackdropInput"])
-        return [@((NSInteger)d) stringValue];
-    return @(d);
-}
-
-- (void)setHUDBackdrop:(id)value specifier:(PSSpecifier *)specifier {
-    double v = 0;
-    if ([specifier.identifier isEqualToString:@"SVHUDBackdropInput"]) {
-        NSString *s = [[value description] stringByTrimmingCharactersInSet:
-            [NSCharacterSet whitespaceAndNewlineCharacterSet]] ?: @"";
-        NSScanner *sc = [NSScanner scannerWithString:s];
-        NSInteger n = 0;
-        if (![sc scanInteger:&n] || !sc.isAtEnd || n < 0 || n > 100) {
-            [self reloadSpecifier:specifier];
-            return;
-        }
-        v = n;
-    } else {
-        v = [value doubleValue];
-        if (isinf(v)) return;
-        v = MIN(100.0, MAX(0.0, v));
-    }
-    CFPreferencesSetValue((__bridge CFStringRef)SV_KEY_BACKDROP_OPACITY, (__bridge CFTypeRef)@(v),
-        (__bridge CFStringRef)SV_DOMAIN, kCFPreferencesCurrentUser, kCFPreferencesAnyHost);
-    CFPreferencesAppSynchronize((__bridge CFStringRef)SV_DOMAIN);
-    notify_post(SV_NOTIF_CHANGED.UTF8String);   // reloadSettings → HUD 可见时即重渲染背景板
-    NSString *twin = [specifier.identifier isEqualToString:@"SVHUDBackdropSlider"]
-        ? @"SVHUDBackdropInput" : @"SVHUDBackdropSlider";
     PSSpecifier *other = [self specifierForID:twin];
     if (other) [self reloadSpecifier:other];
 }

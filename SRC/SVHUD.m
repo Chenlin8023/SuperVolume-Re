@@ -596,14 +596,8 @@ NSString *_SVBundleForPID(pid_t pid) {
               NSStringFromCGRect(_window.frame), @(_window.windowLevel));
 }
 
-// 【背景板（re.5）】遮罩不透明度 0-100%，默认 40（0=全透但仍拦截触摸）
-static float _SVHUDBackdropOpacity(void) {
-    id v = _SVRead(SV_KEY_BACKDROP_OPACITY);
-    double d = 40.0;
-    if ([v respondsToSelector:@selector(doubleValue)]) d = [v doubleValue];
-    if (isinf(d)) return 0.4f;
-    return (float)(MIN(100.0, MAX(0.0, d)) / 100.0);
-}
+// 【re.7 定版】覆盖窗触摸仲裁只认非透明渲染区域（re.6 实测：全 clear 卡片外穿透）——
+// 触摸层 2% 黑为下限；re.8 移除卡片装饰后无浓度调节，此值即常量。
 
 // @0xb27c — 横排竖向胶囊条；透明度改动点 B 在内层 blur/tint 两行
 - (void)renderCapsules {
@@ -619,6 +613,9 @@ static float _SVHUDBackdropOpacity(void) {
     root.backgroundColor = UIColor.clearColor;
     for (UIView *v in root.subviews) [v removeFromSuperview];
 
+    // 【re.8 定版】触摸层全屏黑 2%（肉眼不可见但非零——SpringBoard 覆盖窗对远端应用的
+    // 触摸仲裁只认非透明渲染区域，全 clear 会穿透，re.6 实测）；卡片装饰整体移除，
+    // 屏幕上只有居中的胶囊条，点任意空白关闭。
     UIView *backdrop = [[UIView alloc] initWithFrame:root.bounds];
     backdrop.backgroundColor = [UIColor colorWithWhite:0.0 alpha:0.02];
     UITapGestureRecognizer *backdropTap =
@@ -626,35 +623,15 @@ static float _SVHUDBackdropOpacity(void) {
     [backdrop addGestureRecognizer:backdropTap];
     [root addSubview:backdrop];
 
-    // 卡片：暖色玻璃（系统模糊 + 暖琥珀衬色），浓度由「卡片背景」滑条控制；纯视觉非交互
-    CGFloat cardW = sceneB.size.width - 48.0;
-    CGFloat cardH = SV_PANEL_H + 24.0;
-    CGRect cardFrame = CGRectMake(24.0, (sceneB.size.height - cardH) / 2.0, cardW, cardH);
-    UIView *card = [[UIView alloc] initWithFrame:cardFrame];
-    card.layer.cornerRadius = 24.0;
-    card.layer.borderWidth = 0.5;
-    card.layer.borderColor = [UIColor colorWithRed:1.0 green:0.80 blue:0.55
-                                             alpha:0.18].CGColor;
-    card.clipsToBounds = YES;
-    card.userInteractionEnabled = NO;
-    UIVisualEffectView *cardBlur = [[UIVisualEffectView alloc]
-        initWithEffect:[UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemUltraThinMaterialDark]];
-    cardBlur.frame = card.bounds;
-    cardBlur.userInteractionEnabled = NO;
-    [card addSubview:cardBlur];
-    UIView *warmTint = [[UIView alloc] initWithFrame:card.bounds];
-    warmTint.backgroundColor = [UIColor colorWithRed:0.72 green:0.38 blue:0.12
-                                              alpha:_SVHUDBackdropOpacity()];
-    warmTint.userInteractionEnabled = NO;
-    [cardBlur.contentView addSubview:warmTint];
-    [backdrop addSubview:card];
-
-    // 胶囊条：卡片内水平居中；可视上限 = floor(卡宽/步距)（15 Pro = 7 个），超出左滑查看
-    NSUInteger visibleCount = (NSUInteger)(cardW / SV_CAPSULE_STRIDE);
+    // 胶囊条：屏幕中部水平居中；可视上限 = floor((屏宽-48)/步距)（15 Pro = 7 个），超出左滑
+    CGFloat panelW = sceneB.size.width - 48.0;
+    CGFloat panelH = SV_PANEL_H + 24.0;
+    CGRect panelFrame = CGRectMake(24.0, (sceneB.size.height - panelH) / 2.0, panelW, panelH);
+    NSUInteger visibleCount = (NSUInteger)(panelW / SV_CAPSULE_STRIDE);
     NSUInteger shown = MIN((NSUInteger)MAX(_runningEntries.count, 1), visibleCount);
     CGFloat innerW = (CGFloat)shown * SV_CAPSULE_STRIDE;
-    CGRect stripFrame = CGRectMake(24.0 + (cardW - innerW) / 2.0,
-                                   cardFrame.origin.y + 12.0, innerW, SV_PANEL_H);
+    CGRect stripFrame = CGRectMake(panelFrame.origin.x + (panelW - innerW) / 2.0,
+                                   panelFrame.origin.y + 12.0, innerW, SV_PANEL_H);
     SVHorizontalStrip *strip = [[SVHorizontalStrip alloc] initWithFrame:stripFrame];
     strip.delaysContentTouches = NO;
     strip.directionalLockEnabled = YES;
@@ -748,7 +725,7 @@ static float _SVHUDBackdropOpacity(void) {
     strip.contentOffset = CGPointMake(MAX(scrollW - strip.bounds.size.width, 0.0), 0);
     // 空态（.c:3088-3103）：背景 secondarySystemBackgroundColor，文字用默认色（原版不设 textColor）
     if (_runningEntries.count == 0) {
-        UILabel *empty = [[UILabel alloc] initWithFrame:cardFrame];
+        UILabel *empty = [[UILabel alloc] initWithFrame:panelFrame];
         empty.text = SV_STR_EMPTY;
         empty.numberOfLines = 3;
         empty.textAlignment = NSTextAlignmentCenter;
