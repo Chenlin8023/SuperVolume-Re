@@ -7,8 +7,18 @@
 #import "SVDiag.h"
 #import <objc/runtime.h>
 
+// 【re.7】音量变化呼出总开关（volumeKeySummonEnabled，默认开；关闭后音量键/控制中心
+// 调系统音量只改音量，不再弹出 HUD——白名单应用未运行时的"多余弹窗"即此）
+static BOOL SVVolumeSummonEnabled(void) {
+    id v = CFBridgingRelease(CFPreferencesCopyValue(
+        (__bridge CFStringRef)SV_KEY_VOLUME_SUMMON, (__bridge CFStringRef)SV_DOMAIN,
+        kCFPreferencesCurrentUser, kCFPreferencesAnyHost));
+    return v ? [v boolValue] : YES;
+}
+
 // 【改动 A】音量变化 → 呼出的统一入口：HUD 关着→post /open；开着→只续命
 static void SVVolumeSummon(NSString *reason) {
+    if (!SVVolumeSummonEnabled()) return;
     BOOL enabled = _SVController.isEnabled;
     UIWindow *w = _SVController.window;
     SVDiagLog(@"volume summon source=%@ enabled=%d hidden=%d", reason, enabled, w.isHidden);

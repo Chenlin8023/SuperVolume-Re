@@ -608,52 +608,59 @@ static float _SVHUDBackdropOpacity(void) {
 // @0xb27c — 横排竖向胶囊条；透明度改动点 B 在内层 blur/tint 两行
 - (void)renderCapsules {
     if (!_window) return;
-    // 几何常量取自原版反汇编（slices @0xb4b4/0xba3c/bd14/bebc/bf94/c1dc 的 fmov/ldr 立即数）
+    // 几何基准：场景坐标（原版常量见 slices @0xb4b4…；re.7 起卡片几何见下方注释）
     CGRect sceneB = _window.windowScene.coordinateSpace.bounds;
-    CGFloat availW = sceneB.size.width - 24.0;
-    NSUInteger n = MAX(_runningEntries.count, (NSUInteger)1);
-    CGFloat contentW = MIN(availW, (CGFloat)n * SV_CAPSULE_STRIDE);
-    CGFloat y = MAX(SV_PANEL_MIN_Y, sceneB.size.height / 2.0 - 155.0);
-    // 【改动 A】水平居中（原版 x=8 固定靠左）
-    CGFloat x = MAX((sceneB.size.width - contentW) / 2.0, SV_WINDOW_INSET_X);
-    // 【背景板（0.1.16-re.4，对齐 VolMan 架构）】窗口铺满场景，全透明背景板承接胶囊外
-    // 所有触摸：点背景板关 HUD，触摸被窗口系统天然截断、绝不落到底层界面（结构隔断，
-    // 取代 sendEvent 吞并——跨进程方案实机证伪：应用侧通道不可靠且误伤胶囊点击）。
+    // 【re.7 卡片定版】固定横向大卡片：左右各留白 24pt，垂直居中；触摸层全屏黑 2%——
+    // SpringBoard 覆盖窗对远端应用的触摸仲裁只认非透明渲染区域，全 clear 会让卡片外
+    // 点击穿透（re.6 实测），2% 黑肉眼不可见且足以让窗口全屏截断触摸。
     _window.frame = sceneB;
     UIView *root = _window.rootViewController.view;
     root.frame = _window.bounds;
     root.backgroundColor = UIColor.clearColor;
     for (UIView *v in root.subviews) [v removeFromSuperview];
 
-    // 【卡片化（re.6）】触摸拦截层保持全屏透明（点任意空白关闭的语义不变）；视觉衬底收缩为
-    // 胶囊条四周外扩的圆角卡片，卡片外全透明——不再有"整屏被覆盖"的观感。卡片是背景板的
-    // 非交互子视图：点卡片空白处 hit-test 落回背景板 → 同样触发关闭；胶囊在 strip 内不受影响。
     UIView *backdrop = [[UIView alloc] initWithFrame:root.bounds];
-    backdrop.backgroundColor = UIColor.clearColor;
+    backdrop.backgroundColor = [UIColor colorWithWhite:0.0 alpha:0.02];
     UITapGestureRecognizer *backdropTap =
         [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(backdropTap:)];
     [backdrop addGestureRecognizer:backdropTap];
     [root addSubview:backdrop];
 
-    CGRect panelFrame = CGRectMake(x, y, contentW, SV_PANEL_H);
-    CGRect cardFrame = CGRectIntersection(CGRectInset(panelFrame, -14.0, -12.0), sceneB);
+    // 卡片：暖色玻璃（系统模糊 + 暖琥珀衬色），浓度由「卡片背景」滑条控制；纯视觉非交互
+    CGFloat cardW = sceneB.size.width - 48.0;
+    CGFloat cardH = SV_PANEL_H + 24.0;
+    CGRect cardFrame = CGRectMake(24.0, (sceneB.size.height - cardH) / 2.0, cardW, cardH);
     UIView *card = [[UIView alloc] initWithFrame:cardFrame];
-    card.backgroundColor = [UIColor colorWithRed:0.16 green:0.09 blue:0.04
-                                           alpha:_SVHUDBackdropOpacity()];   // 暖棕衬底
     card.layer.cornerRadius = 24.0;
     card.layer.borderWidth = 0.5;
-    card.layer.borderColor = [UIColor colorWithRed:1.0 green:0.85 blue:0.62
-                                             alpha:0.15].CGColor;           // 暖色描边
-    card.userInteractionEnabled = NO;   // 纯视觉衬底
+    card.layer.borderColor = [UIColor colorWithRed:1.0 green:0.80 blue:0.55
+                                             alpha:0.18].CGColor;
+    card.clipsToBounds = YES;
+    card.userInteractionEnabled = NO;
+    UIVisualEffectView *cardBlur = [[UIVisualEffectView alloc]
+        initWithEffect:[UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemUltraThinMaterialDark]];
+    cardBlur.frame = card.bounds;
+    cardBlur.userInteractionEnabled = NO;
+    [card addSubview:cardBlur];
+    UIView *warmTint = [[UIView alloc] initWithFrame:card.bounds];
+    warmTint.backgroundColor = [UIColor colorWithRed:0.72 green:0.38 blue:0.12
+                                              alpha:_SVHUDBackdropOpacity()];
+    warmTint.userInteractionEnabled = NO;
+    [cardBlur.contentView addSubview:warmTint];
     [backdrop addSubview:card];
-    SVHorizontalStrip *strip = [[SVHorizontalStrip alloc] initWithFrame:panelFrame];
+
+    // 胶囊条：卡片内水平居中；可视上限 = floor(卡宽/步距)（15 Pro = 7 个），超出左滑查看
+    NSUInteger visibleCount = (NSUInteger)(cardW / SV_CAPSULE_STRIDE);
+    NSUInteger shown = MIN((NSUInteger)MAX(_runningEntries.count, 1), visibleCount);
+    CGFloat innerW = (CGFloat)shown * SV_CAPSULE_STRIDE;
+    CGRect stripFrame = CGRectMake(24.0 + (cardW - innerW) / 2.0,
+                                   cardFrame.origin.y + 12.0, innerW, SV_PANEL_H);
+    SVHorizontalStrip *strip = [[SVHorizontalStrip alloc] initWithFrame:stripFrame];
     strip.delaysContentTouches = NO;
     strip.directionalLockEnabled = YES;
     strip.showsHorizontalScrollIndicator = NO;
-    strip.layer.cornerRadius = 20.0;
-    strip.layer.borderWidth = 0;
     strip.clipsToBounds = YES;
-    CGFloat scrollW = MAX(contentW, (CGFloat)_runningEntries.count * SV_CAPSULE_STRIDE);
+    CGFloat scrollW = MAX((CGFloat)_runningEntries.count, 1) * SV_CAPSULE_STRIDE;
     strip.contentSize = CGSizeMake(scrollW, SV_PANEL_H);
     [root addSubview:strip];
 
@@ -741,7 +748,7 @@ static float _SVHUDBackdropOpacity(void) {
     strip.contentOffset = CGPointMake(MAX(scrollW - strip.bounds.size.width, 0.0), 0);
     // 空态（.c:3088-3103）：背景 secondarySystemBackgroundColor，文字用默认色（原版不设 textColor）
     if (_runningEntries.count == 0) {
-        UILabel *empty = [[UILabel alloc] initWithFrame:panelFrame];
+        UILabel *empty = [[UILabel alloc] initWithFrame:cardFrame];
         empty.text = SV_STR_EMPTY;
         empty.numberOfLines = 3;
         empty.textAlignment = NSTextAlignmentCenter;

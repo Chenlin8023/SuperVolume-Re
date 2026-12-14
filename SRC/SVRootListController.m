@@ -110,12 +110,12 @@ static double _SVHUDDismissSeconds(void) {
     [opacitySlider setProperty:@NO forKey:@"isContinuous"];
     [specs addObject:opacitySlider];
 
-    // 【re.6】卡片背景：胶囊条四周的圆角衬底卡片浓度；卡片外全透明，点任意空白关闭
+    // 【re.7】卡片背景：暖色玻璃衬底；卡片外触摸仍全屏拦截
     PSSpecifier *backdropGroup = [PSSpecifier groupSpecifierWithName:@"卡片背景"];
-    [backdropGroup setProperty:@"HUD 显示期间胶囊条下方衬一张圆角卡片，浓度默认 40%；"
-        @"卡片外屏幕区域全透明。点卡片以外任意区域或卡片空白处关闭 HUD，触摸不会穿透；"
-        @"点胶囊只续期不关闭。设为 0 卡片隐形，拦截仍生效。与上方「胶囊不透明度」独立调节："
-        @"胶囊决定本体的可读性，卡片决定衬底深浅。"
+    [backdropGroup setProperty:@"HUD 显示期间屏幕中部显示一张横向圆角玻璃卡片，"
+        @"暖琥珀衬色浓度默认 40%；卡片外区域无可见遮罩。点卡片以外任意区域或卡片空白处关闭 HUD，"
+        @"触摸不会穿透；点胶囊只续期不关闭。胶囊最多同屏显示 7 个，更多可左右滑动查看。"
+        @"与「胶囊不透明度」独立：胶囊决定本体可读性，卡片决定衬底深浅（0=卡片隐形）。"
         forKey:@"footerText"];
     [specs addObject:backdropGroup];
 
@@ -160,9 +160,10 @@ static double _SVHUDDismissSeconds(void) {
     [secondsSlider setProperty:@NO forKey:@"isContinuous"];
     [specs addObject:secondsSlider];
 
-    PSSpecifier *gestureGroup = [PSSpecifier groupSpecifierWithName:@"双指下滑手势"];
+    PSSpecifier *gestureGroup = [PSSpecifier groupSpecifierWithName:@"HUD 呼出"];
     [gestureGroup setProperty:@"双指下滑呼出默认启用，不需要时可用下方开关整体关闭。"
-        @"横屏默认关闭，避免游戏和横屏应用里误触；需要横屏呼出时再打开横屏开关。修改后立即生效。"
+        @"「音量变化呼出」关闭后，音量键/控制中心调节系统音量不再弹出 HUD（只调音量）。"
+        @"横屏默认关闭，避免游戏和横屏应用里误触。修改后立即生效。"
         forKey:@"footerText"];
     [specs addObject:gestureGroup];
 
@@ -174,6 +175,15 @@ static double _SVHUDDismissSeconds(void) {
     [summon setProperty:@YES forKey:@"default"];
     [summon setProperty:SV_NOTIF_CHANGED forKey:@"PostNotification"];
     [specs addObject:summon];
+
+    PSSpecifier *volSummon = [PSSpecifier preferenceSpecifierNamed:@"音量变化呼出"
+        target:self set:@selector(setPreferenceValue:specifier:) get:@selector(readPreferenceValue:)
+        detail:nil cell:PSSwitchCell edit:nil];
+    [volSummon setProperty:SV_DOMAIN forKey:@"defaults"];
+    [volSummon setProperty:SV_KEY_VOLUME_SUMMON forKey:@"key"];
+    [volSummon setProperty:@YES forKey:@"default"];
+    [volSummon setProperty:SV_NOTIF_CHANGED forKey:@"PostNotification"];
+    [specs addObject:volSummon];
 
     PSSpecifier *landscape = [PSSpecifier preferenceSpecifierNamed:@"横屏（游戏）也启用"
         target:self set:@selector(setPreferenceValue:specifier:) get:@selector(readPreferenceValue:)
@@ -189,10 +199,11 @@ static double _SVHUDDismissSeconds(void) {
     // 【改动 A】点空白处关闭、面板水平居中已加入说明；【改动 B】透明度说明保留
     [about setProperty:
         @"呼出方式\n"
-        @"· 双指下滑（超过 70 点松开）：桌面或已勾选且已重启的应用内可用\n"
-        @"· 系统音量键：按任意音量键呼出面板；面板打开时音量键仍调系统音量\n"
+        @"· 双指下滑（超过 70 点松开）：桌面或已勾选且已重启的应用内可用（可开关）\n"
+        @"· 系统音量键/音量变化：按音量键呼出面板（可用「音量变化呼出」开关关闭，"
+        @"关闭后音量键只调系统音量）\n"
         @"· 手势插件可发送 Darwin 通知 com.xx.superVolume/open\n"
-        @"· 点面板以外空白处，或点右上角 ✕ 关闭\n\n"
+        @"· 点卡片以外任意区域、卡片空白处，或点右上角 ✕ 关闭\n\n"
         @"面板读数\n"
         @"· 主百分比与填充表示应用独立增益；点击胶囊高度直接设置 0–100%，"
         @"上下拖动微调，双击静音\n"
