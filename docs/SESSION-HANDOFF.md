@@ -176,5 +176,5 @@ SpringBoard 单宿主 HUD（横排竖胶囊）+ 白名单应用进程音频引�
 - 反汇编：`analysis/supervolume-0.1.15/tools/dis.sh`（WSL：`MSYS_NO_PATHCONV=1 wsl bash -c
   'bash .../dis.sh START STOP'`，KEEP=1 保留字面量行）；切片 `slices/*.arm64`。
 - 字符串提取：python 解析 `__cfstring`（见记忆文件里的现成脚本）。
-- 完整坑清单与轮次记录：工作区记忆 `supervolume-0.1.15-re.md`。
+- 完整坑清单与轮次记录：已并入本文 §4/§5/§6（原独立记忆文件已不存在，以本文为准）。
 - 终审流程：CI 出包 → `isa_check/_collect.sh`（解包+拷贝+audit）→ 快照提交 `[skip ci]`。
