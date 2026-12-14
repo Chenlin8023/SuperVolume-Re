@@ -233,6 +233,26 @@ void _SVPublishGestureLandscape(void) {
 
 #pragma mark - 窗口事件观察（改动 A：点空白关闭 + 双指下滑呼出）
 
+// HUD 可见位（SB 发布，应用进程读）：应用进程看不到 SB 的 HUD 窗口，
+// 点空白吞并需跨进程知道 HUD 是否在显示。
+static int _SVHUDVisibleToken = -1;
+static void _SVPublishHUDVisible(BOOL visible) {
+    if (_SVHUDVisibleToken < 0
+        && notify_register_check(SV_NOTIF_HUD_VISIBLE_STATE.UTF8String,
+                                 &_SVHUDVisibleToken) != 0) return;
+    notify_set_state(_SVHUDVisibleToken,
+        (int64_t)(0x8000000000000000ULL | (visible ? 1 : 0)));
+}
+static BOOL _SVHUDVisibleChannel(void) {
+    static int token = -1;
+    if (token < 0 && notify_register_check(SV_NOTIF_HUD_VISIBLE_STATE.UTF8String,
+                                           &token) != 0) return NO;
+    unsigned long long state = 0;
+    if (notify_get_state(token, (uint64_t *)&state) == 0 && (state >> 63) & 1)
+        return (state & 1) != 0;
+    return NO;
+}
+
 // 由 Tweak.xm 的 UIWindow sendEvent: 挂钩转入。观察双指呼出；HUD 可见期胶囊外新按下的
 // 触摸关闭 HUD 并整段吞并（不派发给原窗口——关闭手势不再透传触发底层应用，如视频暂停）。
 // 为什么不用手势识别器：HUD 窗口只有胶囊条大小，条外的"空白"属于别的窗口；
@@ -255,13 +275,9 @@ static BOOL _SVTouchInCapsule(UIWindow *hudWindow, UITouch *touch) {
     return NO;
 }
 
-BOOL _SVObserveWindowEvent(UIWindow *wnd, UIEvent *event) {
-    if (!event || event.type != UIEventTypeTouches) return NO;
-    NSSet<UITouch *> *touches = event.allTouches;
-    if (touches.count == 0) return NO;
-    UIWindow *hudWindow = _SVController.window;
-    BOOL hudVisible = hudWindow && !hudWindow.isHidden;
-
+// 双指质心结算（仅 SpringBoard 进程：桌面双指只进 _UISystemGestureWindow，识别器不可见；
+// 应用进程的呼出走 SVAppSwipeAction 识别器，这里必须跳过防 /open 重复投递）
+static void _SVTwoFingerTrack(UIWindow *wnd, NSSet<UITouch *> *touches) {
     // ---- 双指下滑：质心位移 dy>=70 且 |dx|*1.25<dy（阈值同原版） ----
     NSInteger active = 0;
     CGFloat sx = 0, sy = 0;
@@ -294,6 +310,20 @@ BOOL _SVObserveWindowEvent(UIWindow *wnd, UIEvent *event) {
             notify_post(SV_NOTIF_OPEN.UTF8String);
         }
     }
+}
+
+BOOL _SVObserveWindowEvent(UIWindow *wnd, UIEvent *event) {
+    if (!event || event.type != UIEventTypeTouches) return NO;
+    NSSet<UITouch *> *touches = event.allTouches;
+    if (touches.count == 0) return NO;
+    // 应用进程：HUD 在 SpringBoard，胶囊触摸被 HUD 窗口消费根本到不了这里，
+    // 看见的新触摸必是"胶囊外"；可见位走 Darwin 通道，关闭经 /close 通知跨进程
+    BOOL appMode = (_SVController == nil);
+    UIWindow *hudWindow = appMode ? nil : _SVController.window;
+    BOOL hudVisible = appMode ? _SVHUDVisibleChannel()
+                              : (hudWindow && !hudWindow.isHidden);
+    if (!appMode) _SVTwoFingerTrack(wnd, touches);
+
     // ---- 点空白关闭 + 事件吞并：HUD 可见期胶囊外新按下的触摸 ----
     // 吞并覆盖整个触摸生命周期（began→ended/cancelled）：只吞"结束"会让应用拿到
     // 有 began 无 ended 的半触摸，残留在窗口活动触摸表里污染下一次手势。
@@ -317,8 +347,9 @@ BOOL _SVObserveWindowEvent(UIWindow *wnd, UIEvent *event) {
     }
     if (hideNow) {
         _SVTwoFingerActive = NO;  // 吞并的手势不参与双指结算（防抬起时结算又 post open 重弹）
-        SVDiagLog(@"blank touch swallowed -> hide");
-        [_SVController hide];
+        SVDiagLog(appMode ? @"blank touch swallowed -> post close" : @"blank touch swallowed -> hide");
+        if (appMode) notify_post(SV_NOTIF_CLOSE.UTF8String);
+        else [_SVController hide];
     }
     return swallow;
 }
@@ -627,6 +658,7 @@ NSString *_SVBundleForPID(pid_t pid) {
     }
     [self renderCapsules];
     [_window makeKeyAndVisible];
+    _SVPublishHUDVisible(YES);   // 应用进程点空白吞并的可见位
     [self resetTimer];
     [_volumeTimer invalidate];
     _volumeTimer = [NSTimer timerWithTimeInterval:SV_VOLUME_TIMER_INTERVAL target:self
@@ -855,6 +887,7 @@ NSString *_SVBundleForPID(pid_t pid) {
 
 // @0xf140
 - (void)hide {
+    _SVPublishHUDVisible(NO);
     [_volumeTimer invalidate]; _volumeTimer = nil;
     [_timer invalidate]; _timer = nil;
     BOOL wasKey = _window.isKeyWindow;

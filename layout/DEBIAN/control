@@ -1,6 +1,6 @@
 Package: com.chenlin8023.supervolume.re
 Name: 多路音量控制 Re（复原+增强版）
-Version: 0.1.16-re.2
+Version: 0.1.16-re.3
 Architecture: iphoneos-arm64e
 Description: Independent AVPlayer and AVAudioPlayer volume with optional playback mixing on iOS 16.0-17.3.1. Rebuilt from reverse engineering (SuperVolume-Re). 改动：点空白关闭/音量键呼出/面板居中/HUD 材质可读性/动态透明度滑条/待连接语义备注。
 Author: Chenlin8023 (restored from com.xx.supervolume 0.1.15)

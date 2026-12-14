@@ -120,6 +120,12 @@ static void SVInstallVolumeButtonHooks(void) {
                         SVDiagLog(@"notify open -> show");
                         [_SVController show];
                     });
+                // 应用进程点空白吞并后的跨进程关闭（改动 A：视频区域点击发生在应用进程）
+                notify_register_dispatch(SV_NOTIF_CLOSE.UTF8String, &tok,
+                    dispatch_get_main_queue(), ^(int t) {
+                        SVDiagLog(@"notify close -> hide");
+                        [_SVController hide];
+                    });
                 notify_register_dispatch(SV_NOTIF_FOREGROUND_CHANGED.UTF8String, &tok,
                     dispatch_get_main_queue(), ^(int t) { [_SVController syncRunningEntries]; });
                 notify_register_dispatch(SV_NOTIF_HELLO.UTF8String, &tok,
@@ -173,6 +179,10 @@ static void SVInstallVolumeButtonHooks(void) {
             SVDiagSetFileLogging(NO);
             _SVBundle = bundle;
             SVAudioEngineInstall();
+            // 【改动 A】应用进程同样观察窗口事件：HUD 可见时胶囊外新触摸关闭并吞并。
+            // 抖音视频区域的点击发生在应用进程，SpringBoard 侧挂钩跨进程拦不到
+            //（re.2 透传 bug 根因）；可见位/关闭经 Darwin 通道跨进程（SVHUD.m）。
+            SVInstallWindowEventObserver();
         }
     }
 }
