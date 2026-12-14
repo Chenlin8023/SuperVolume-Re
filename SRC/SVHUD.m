@@ -231,53 +231,22 @@ void _SVPublishGestureLandscape(void) {
         (int64_t)(0x8000000000000000ULL | (v && [v boolValue] ? 1 : 0)));
 }
 
-#pragma mark - 窗口事件观察（改动 A：点空白关闭 + 双指下滑呼出）
+#pragma mark - 窗口事件观察（双指下滑呼出；点空白关闭走背景板，见 renderCapsules）
 
-// HUD 可见位（SB 发布，应用进程读）：应用进程看不到 SB 的 HUD 窗口，
-// 点空白吞并需跨进程知道 HUD 是否在显示。
-static int _SVHUDVisibleToken = -1;
-static void _SVPublishHUDVisible(BOOL visible) {
-    if (_SVHUDVisibleToken < 0
-        && notify_register_check(SV_NOTIF_HUD_VISIBLE_STATE.UTF8String,
-                                 &_SVHUDVisibleToken) != 0) return;
-    notify_set_state(_SVHUDVisibleToken,
-        (int64_t)(0x8000000000000000ULL | (visible ? 1 : 0)));
-}
-static BOOL _SVHUDVisibleChannel(void) {
-    static int token = -1;
-    if (token < 0 && notify_register_check(SV_NOTIF_HUD_VISIBLE_STATE.UTF8String,
-                                           &token) != 0) return NO;
-    unsigned long long state = 0;
-    if (notify_get_state(token, (uint64_t *)&state) == 0 && (state >> 63) & 1)
-        return (state & 1) != 0;
-    return NO;
-}
-
-// 由 Tweak.xm 的 UIWindow sendEvent: 挂钩转入。观察双指呼出；HUD 可见期胶囊外新按下的
-// 触摸关闭 HUD 并整段吞并（不派发给原窗口——关闭手势不再透传触发底层应用，如视频暂停）。
-// 为什么不用手势识别器：HUD 窗口只有胶囊条大小，条外的"空白"属于别的窗口；
-// 且这台设备上桌面两指触摸被 _UISystemGestureWindow 接走（diag.log 实锤），
-// 挂在普通窗口上的识别器永远只看到单指。
-static NSHashTable<UITouch *> *_SVSwallowed;  // 吞并中的触摸（weak：UITouch 生命周期短，防指针复用误判）
+// 由 Tweak.xm 的 UIWindow sendEvent: 挂钩转入，纯观察不改派发（事件照常交给原窗口）。
+// 只保留双指质心判定：本机桌面双指被 _UISystemGestureWindow 接走（diag 实锤），
+// 识别器永远只见单指。曾在此做点空白吞并（0.1.16-re.2/re.3），跨进程方案实机证伪后移除：
+// 点空白关闭改由 HUD 背景板承接（renderCapsules，VolMan 架构）。
 static BOOL _SVTwoFingerActive;
 static UIWindow *_SVTwoFingerWindow;
 static CGPoint _SVTwoFingerStart, _SVTwoFingerCur;
 static NSTimeInterval _SVTwoFingerLastPost = -1;
 
-// 触摸点是否落在任一胶囊内（胶囊的 accessibilityIdentifier = bundle）
-static BOOL _SVTouchInCapsule(UIWindow *hudWindow, UITouch *touch) {
-    for (UIView *strip in hudWindow.rootViewController.view.subviews) {
-        for (UIView *cap in strip.subviews) {
-            if (!cap.accessibilityIdentifier.length) continue;
-            if (CGRectContainsPoint(cap.bounds, [touch locationInView:cap])) return YES;
-        }
-    }
-    return NO;
-}
+void _SVObserveWindowEvent(UIWindow *wnd, UIEvent *event) {
+    if (!event || event.type != UIEventTypeTouches) return;
+    NSSet<UITouch *> *touches = event.allTouches;
+    if (touches.count == 0) return;
 
-// 双指质心结算（仅 SpringBoard 进程：桌面双指只进 _UISystemGestureWindow，识别器不可见；
-// 应用进程的呼出走 SVAppSwipeAction 识别器，这里必须跳过防 /open 重复投递）
-static void _SVTwoFingerTrack(UIWindow *wnd, NSSet<UITouch *> *touches) {
     // ---- 双指下滑：质心位移 dy>=70 且 |dx|*1.25<dy（阈值同原版） ----
     NSInteger active = 0;
     CGFloat sx = 0, sy = 0;
@@ -311,49 +280,6 @@ static void _SVTwoFingerTrack(UIWindow *wnd, NSSet<UITouch *> *touches) {
         }
     }
 }
-
-BOOL _SVObserveWindowEvent(UIWindow *wnd, UIEvent *event) {
-    if (!event || event.type != UIEventTypeTouches) return NO;
-    NSSet<UITouch *> *touches = event.allTouches;
-    if (touches.count == 0) return NO;
-    // 应用进程：HUD 在 SpringBoard，胶囊触摸被 HUD 窗口消费根本到不了这里，
-    // 看见的新触摸必是"胶囊外"；可见位走 Darwin 通道，关闭经 /close 通知跨进程
-    BOOL appMode = (_SVController == nil);
-    UIWindow *hudWindow = appMode ? nil : _SVController.window;
-    BOOL hudVisible = appMode ? _SVHUDVisibleChannel()
-                              : (hudWindow && !hudWindow.isHidden);
-    if (!appMode) _SVTwoFingerTrack(wnd, touches);
-
-    // ---- 点空白关闭 + 事件吞并：HUD 可见期胶囊外新按下的触摸 ----
-    // 吞并覆盖整个触摸生命周期（began→ended/cancelled）：只吞"结束"会让应用拿到
-    // 有 began 无 ended 的半触摸，残留在窗口活动触摸表里污染下一次手势。
-    // HUD 显示前已按下的触摸不吞（中途调音量键后继续滚动不受影响）。
-    if (!_SVSwallowed) _SVSwallowed = [NSHashTable weakObjectsHashTable];
-    BOOL swallow = NO, hideNow = NO;
-    for (UITouch *t in touches) {
-        if (t.window && t.window != wnd) continue;
-        UITouchPhase ph = t.phase;
-        if ([_SVSwallowed containsObject:t]) {
-            swallow = YES;
-            if (ph == UITouchPhaseEnded || ph == UITouchPhaseCancelled)
-                [_SVSwallowed removeObject:t];
-            continue;
-        }
-        if (hudVisible && ph == UITouchPhaseBegan && !_SVTouchInCapsule(hudWindow, t)) {
-            [_SVSwallowed addObject:t];
-            swallow = YES;
-            hideNow = YES;
-        }
-    }
-    if (hideNow) {
-        _SVTwoFingerActive = NO;  // 吞并的手势不参与双指结算（防抬起时结算又 post open 重弹）
-        SVDiagLog(appMode ? @"blank touch swallowed -> post close" : @"blank touch swallowed -> hide");
-        if (appMode) notify_post(SV_NOTIF_CLOSE.UTF8String);
-        else [_SVController hide];
-    }
-    return swallow;
-}
-
 // @0x18dc8 — 全场景全窗口补装（应用激活/场景激活时刷一遍）
 void _SVRefreshAppSwipes(void) {
     for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
@@ -658,7 +584,6 @@ NSString *_SVBundleForPID(pid_t pid) {
     }
     [self renderCapsules];
     [_window makeKeyAndVisible];
-    _SVPublishHUDVisible(YES);   // 应用进程点空白吞并的可见位
     [self resetTimer];
     [_volumeTimer invalidate];
     _volumeTimer = [NSTimer timerWithTimeInterval:SV_VOLUME_TIMER_INTERVAL target:self
@@ -681,18 +606,30 @@ NSString *_SVBundleForPID(pid_t pid) {
     CGFloat y = MAX(SV_PANEL_MIN_Y, sceneB.size.height / 2.0 - 155.0);
     // 【改动 A】水平居中（原版 x=8 固定靠左）
     CGFloat x = MAX((sceneB.size.width - contentW) / 2.0, SV_WINDOW_INSET_X);
-    _window.frame = CGRectMake(x, y, contentW, SV_PANEL_H);
-    _window.layer.cornerRadius = 20.0;
-    _window.layer.borderWidth = 0;
-    _window.clipsToBounds = YES;
+    // 【背景板（0.1.16-re.4，对齐 VolMan 架构）】窗口铺满场景，全透明背景板承接胶囊外
+    // 所有触摸：点背景板关 HUD，触摸被窗口系统天然截断、绝不落到底层界面（结构隔断，
+    // 取代 sendEvent 吞并——跨进程方案实机证伪：应用侧通道不可靠且误伤胶囊点击）。
+    _window.frame = sceneB;
     UIView *root = _window.rootViewController.view;
     root.frame = _window.bounds;
+    root.backgroundColor = UIColor.clearColor;
     for (UIView *v in root.subviews) [v removeFromSuperview];
 
-    SVHorizontalStrip *strip = [[SVHorizontalStrip alloc] initWithFrame:root.bounds];
+    UIView *backdrop = [[UIView alloc] initWithFrame:root.bounds];
+    backdrop.backgroundColor = UIColor.clearColor;
+    UITapGestureRecognizer *backdropTap =
+        [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(backdropTap:)];
+    [backdrop addGestureRecognizer:backdropTap];
+    [root addSubview:backdrop];
+
+    CGRect panelFrame = CGRectMake(x, y, contentW, SV_PANEL_H);
+    SVHorizontalStrip *strip = [[SVHorizontalStrip alloc] initWithFrame:panelFrame];
     strip.delaysContentTouches = NO;
     strip.directionalLockEnabled = YES;
     strip.showsHorizontalScrollIndicator = NO;
+    strip.layer.cornerRadius = 20.0;
+    strip.layer.borderWidth = 0;
+    strip.clipsToBounds = YES;
     CGFloat scrollW = MAX(contentW, (CGFloat)_runningEntries.count * SV_CAPSULE_STRIDE);
     strip.contentSize = CGSizeMake(scrollW, SV_PANEL_H);
     [root addSubview:strip];
@@ -781,7 +718,7 @@ NSString *_SVBundleForPID(pid_t pid) {
     strip.contentOffset = CGPointMake(MAX(scrollW - strip.bounds.size.width, 0.0), 0);
     // 空态（.c:3088-3103）：背景 secondarySystemBackgroundColor，文字用默认色（原版不设 textColor）
     if (_runningEntries.count == 0) {
-        UILabel *empty = [[UILabel alloc] initWithFrame:root.bounds];
+        UILabel *empty = [[UILabel alloc] initWithFrame:panelFrame];
         empty.text = SV_STR_EMPTY;
         empty.numberOfLines = 3;
         empty.textAlignment = NSTextAlignmentCenter;
@@ -791,6 +728,12 @@ NSString *_SVBundleForPID(pid_t pid) {
         empty.clipsToBounds = YES;
         [root addSubview:empty];
     }
+}
+
+// 背景板点按：关闭 HUD（胶囊在 strip 内，触摸不经过背景板，手势不会误触）
+- (void)backdropTap:(UITapGestureRecognizer *)gr {
+    SVDiagLog(@"backdrop tap -> hide");
+    [self hide];
 }
 
 // @0xcd80 — 系统音量变化(>0.001)即 publishAll 重同步 + 刷新全部胶囊
@@ -887,7 +830,6 @@ NSString *_SVBundleForPID(pid_t pid) {
 
 // @0xf140
 - (void)hide {
-    _SVPublishHUDVisible(NO);
     [_volumeTimer invalidate]; _volumeTimer = nil;
     [_timer invalidate]; _timer = nil;
     BOOL wasKey = _window.isKeyWindow;

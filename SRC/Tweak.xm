@@ -18,11 +18,12 @@ static void SVVolumeSummon(NSString *reason) {
 }
 
 // 【改动 A】窗口事件观察挂钩：SpringBoard 所有窗口的触摸都经过 UIWindow sendEvent:。
-// 观察双指呼出；HUD 可见期胶囊外新触摸被吞并（关 HUD 不透传触发底层应用，见 SVHUD.m）。
+// 只在原实现之前做观察（见 SVHUD.m _SVObserveWindowEvent），事件照常派发。
+// 点空白关闭不在此路径：由 HUD 背景板结构隔断（renderCapsules，VolMan 架构）。
 static void (*_SVOrigSendEvent)(id, SEL, UIEvent *);
 static void _SVObserveSendEvent(UIWindow *wnd, SEL _cmd, UIEvent *event) {
-    if (!_SVObserveWindowEvent(wnd, event))
-        _SVOrigSendEvent(wnd, _cmd, event);
+    _SVObserveWindowEvent(wnd, event);
+    _SVOrigSendEvent(wnd, _cmd, event);
 }
 static void SVInstallWindowEventObserver(void) {
     Class cls = objc_getClass("UIWindow");
@@ -120,12 +121,6 @@ static void SVInstallVolumeButtonHooks(void) {
                         SVDiagLog(@"notify open -> show");
                         [_SVController show];
                     });
-                // 应用进程点空白吞并后的跨进程关闭（改动 A：视频区域点击发生在应用进程）
-                notify_register_dispatch(SV_NOTIF_CLOSE.UTF8String, &tok,
-                    dispatch_get_main_queue(), ^(int t) {
-                        SVDiagLog(@"notify close -> hide");
-                        [_SVController hide];
-                    });
                 notify_register_dispatch(SV_NOTIF_FOREGROUND_CHANGED.UTF8String, &tok,
                     dispatch_get_main_queue(), ^(int t) { [_SVController syncRunningEntries]; });
                 notify_register_dispatch(SV_NOTIF_HELLO.UTF8String, &tok,
@@ -179,10 +174,6 @@ static void SVInstallVolumeButtonHooks(void) {
             SVDiagSetFileLogging(NO);
             _SVBundle = bundle;
             SVAudioEngineInstall();
-            // 【改动 A】应用进程同样观察窗口事件：HUD 可见时胶囊外新触摸关闭并吞并。
-            // 抖音视频区域的点击发生在应用进程，SpringBoard 侧挂钩跨进程拦不到
-            //（re.2 透传 bug 根因）；可见位/关闭经 Darwin 通道跨进程（SVHUD.m）。
-            SVInstallWindowEventObserver();
         }
     }
 }

@@ -16,8 +16,6 @@
 #define SV_NOTIF_HELLO              @"com.xx.superVolume/hello"
 #define SV_NOTIF_FOREGROUND_CHANGED @"com.xx.superVolume/foregroundChanged"
 #define SV_NOTIF_DEBUG_SWEEP        @"com.xx.superVolume/debug/sweep"
-#define SV_NOTIF_CLOSE              @"com.xx.superVolume/close"
-#define SV_NOTIF_HUD_VISIBLE_STATE  @"com.xx.superVolume/hudVisibleState"
 #define SV_NOTIF_GESTURE_LANDSCAPE_STATE @"com.xx.superVolume/gestureLandscapeState"
 #define SV_NOTIF_APPEARANCE_STATE   @"com.xx.superVolume/appearanceState"
 
