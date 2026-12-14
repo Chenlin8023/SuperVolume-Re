@@ -11,21 +11,24 @@ SpringBoard 单宿主 HUD（横排竖胶囊）+ 白名单应用进程音频引�
 
 ## 2. 当前状态（2026-12-14）
 
-- 代码 head：`23c9cf4`（卡片化+暖棕衬底，0.1.16-re.6）+ 快照见 git log；CI 全绿。
+- 代码 head：`df37b3e`（全屏关闭修复+玻璃卡片+音量呼出开关，0.1.16-re.7）+ 快照见 git log；CI 全绿
+  （12-14 晚 runner 容量紧张，re.7 连续两次 "job not acquired" 后第三次成功）。
 - **冒烟候发包**：`artifacts/roothide-package/com.chenlin8023.supervolume.re_0.1.16-re.4_iphoneos-arm64e.deb`
   sha256 `55eccff1…`（5d62855：**背景板结构隔断**——HUD 窗口铺满场景+透明承接层点按关闭，
   回退 re.2/re.3 的 sendEvent 吞并与跨进程通道（应用侧通道实测不可靠且误伤胶囊点击），
   净 -69 行；终审全绿 isa 10/10 + 4/4 auth、plain=0）。
   **待实机冒烟**：抖音视频区点空白关 HUD 不暂停且胶囊仍可调音量 / Sileo 图标 / 语义日志 / 三源/双指/胶囊拖动。
-- **冒烟候发包**：`artifacts/roothide-package/com.chenlin8023.supervolume.re_0.1.16-re.6_iphoneos-arm64e.deb`
-  sha256 `e3504f8e…`（3f77ad8+23c9cf4，90,826 字节；终审全绿 isa 10/10 + 4/4 auth、plain=0）。
-  re.6 = 卡片化视觉：拦截层全屏透明（点任意空白关闭，0% 卡片隐形仍拦截——用户复测确认）、
-  视觉衬底为胶囊外扩 14/12pt 圆角卡（暖棕 RGB 0.16/0.09/0.04 + 暖描边，浓度=`hudBackdropOpacity`
-  默认 40，面板「卡片背景」组）；「胶囊不透明度」（原背景不透明度）与「卡片背景」独立调节。
-  re.5 全屏背景板实机验证通过（diag 多条 backdrop tap -> hide，用户确认效果很好）。
-- 历史包：`0.1.16-re.5` sha `e920bb36…`（背景板机制验证✅）；`0.1.16-re.4` sha `55eccff1…`（未上机）；
-  `0.1.16-re.3` sha `8cf58034…`（跨进程吞并失败）；`0.1.16-re.2` sha `8d583c74…`（图标✅）；
-  `0.1.15-re.1` sha `45c275bf…`（用户确认达标）。artifacts 只留 0.1.15-re.1 基线 + re.4/5/6。
+- **冒烟候发包**：`artifacts/roothide-package/com.chenlin8023.supervolume.re_0.1.16-re.7_iphoneos-arm64e.deb`
+  sha256 `a3f313eb…`（df37b3e，91,204 字节；终审全绿 isa 10/10 + 4/4 auth、plain=0）。
+  re.7 = ①全屏关闭修复：SB 覆盖窗触摸仲裁只认非透明渲染区（re.6 全 clear 卡片外穿透实锤），
+  触摸层改 2% 隐形黑全屏截断；②卡片改暖色玻璃（systemUltraThinMaterialDark + 暖琥珀衬色，
+  浓度=hudBackdropOpacity）；③卡片定版：固定横卡左右留白 24pt、垂直居中、圆角 24、胶囊居中、
+  可视上限 floor(345/46)=7 个超出左滑；④新开关 `volumeKeySummonEnabled`（音量变化呼出，默认开，
+  关闭后音量键/控制中心只调音量不弹 HUD）；面板「双指下滑手势」组更名「HUD 呼出」并加开关行。
+  re.6 经验：卡片化视觉可行，但触摸层必须非零透明度。
+- 历史包：`0.1.16-re.6` sha `e3504f8e…`（卡片化视觉/暖棕实机看过）；`0.1.16-re.5` sha `e920bb36…`
+  （背景板机制✅）；`0.1.16-re.2` sha `8d583c74…`（图标✅）；`0.1.15-re.1` sha `45c275bf…`（达标）。
+  artifacts 留 0.1.15-re.1 基线 + re.4/5/6/7。
 - 历史包：`0.1.16-re.4` sha `55eccff1…`（未上机）；`0.1.16-re.3` sha `8cf58034…`（跨进程吞并失败）；
   `0.1.16-re.2` sha `8d583c74…`（图标✅）；`0.1.15-re.1` sha `45c275bf…`（用户确认达标）。
 - **未上源站**——发包/推 Release/合并产品仓库必须先问用户（长期授权只覆盖 CI 出包）。
