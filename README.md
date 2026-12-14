@@ -24,3 +24,15 @@
 **待办（复原二期收尾）**：SVApplicationList 函数体 / legacy 表格 UI（begin/slide/end 行 cell）/ 面板头部卡片 _SVSettingsHeader / 后台探针 block 348 / foreground 通道写入块 / _SVPCMDiagnostics 体。真值全在 `analysis/supervolume-0.1.15/decompiled/`。
 
 **构建红线**（AGENTS 硬规则 8）：含 ObjC 类+捕获块 → **必须仓库 CI（Apple 工具链）**，本地 clang19 仅语法自检；产物过 `isa: auth>0 plain=0` 断言；daemon 单独 entitlements（见 SVInjectionSync.c 头注）；`postinst/prerm` 已保 LF。
+
+## 许可
+
+**MIT**（见 [LICENSE](LICENSE)），Copyright (c) 2026 Chenlin8023。
+
+- 本仓库为闭源插件 `com.xx.supervolume` 0.1.15 的**行为级净室复原**：全部源码重写，不含原包任何代码；
+  协议真值取自其 arm64e 二进制的逆向分析，仅供学习研究与个人使用。
+- 复原基准：原版协议通道与偏好域（`com.xx.superVolume`）保持原名以兼容原版偏好；
+  包 id 已改为 `com.chenlin8023.supervolume.re`，安装前必须先卸载原版。
+- 本仓库同时包含多项相对原版的原创增强（音量键三源呼出、点空白关闭、触摸层结构隔断、
+  三管线独立缩放、白名单注入守护、诊断中继等），这部分为本仓库自有成果。
+- 如你是原作者且认为本仓库内容侵犯权益，请提 issue，会及时处理。
