@@ -11,14 +11,23 @@ SpringBoard 单宿主 HUD（横排竖胶囊）+ 白名单应用进程音频引�
 
 ## 2. 当前状态（2026-12-14）
 
-- 代码 head：`5d62855`（背景板结构隔断，0.1.16-re.4）+ 快照见 git log；CI 全绿。
+- 代码 head：`83ddaf4`（背景板遮罩滑条+双指开关，0.1.16-re.5）+ 快照见 git log；CI 全绿（首次失败为 runner 容量，重跑过）。
 - **冒烟候发包**：`artifacts/roothide-package/com.chenlin8023.supervolume.re_0.1.16-re.4_iphoneos-arm64e.deb`
   sha256 `55eccff1…`（5d62855：**背景板结构隔断**——HUD 窗口铺满场景+透明承接层点按关闭，
   回退 re.2/re.3 的 sendEvent 吞并与跨进程通道（应用侧通道实测不可靠且误伤胶囊点击），
   净 -69 行；终审全绿 isa 10/10 + 4/4 auth、plain=0）。
   **待实机冒烟**：抖音视频区点空白关 HUD 不暂停且胶囊仍可调音量 / Sileo 图标 / 语义日志 / 三源/双指/胶囊拖动。
-- 历史包：`0.1.16-re.3` sha `8cf58034…`（跨进程吞并实测失败：视频仍暂停+胶囊误关，被 re.4 取代）；
-  `0.1.16-re.2` sha `8d583c74…`（图标✅）；`0.1.16-re.1` sha `6965696f…`；`0.1.15-re.1` sha `45c275bf…`（用户确认达标）。
+- **冒烟候发包**：`artifacts/roothide-package/com.chenlin8023.supervolume.re_0.1.16-re.5_iphoneos-arm64e.deb`
+  sha256 `e920bb36…`（83ddaf4，90,430 字节；终审全绿 isa 10/10 + 4/4 auth、plain=0）。
+  **待实机冒烟**：背景板可见（40% 遮罩）/点背景板关 HUD 底层不响应/胶囊只续期/双指开关生效/Sileo 图标。
+  artifacts 已清掉 re.1–re.3 旧包（re.4 事故=装串旧包，diag.log 显示实机跑的仍是 re.2/3 二进制——
+  re.4 的全屏背景板从未上机），只留 0.1.15-re.1 基线 + re.4/re.5。
+  若 re.5 背景板在应用前台仍穿透（SB 窗口跨应用触摸路由存疑）→ fallback = VolMan 同款应用进程内
+  背景板窗口（VolumeManager Tweak.xm:1855-1882：in-process、Alert+100、黑遮罩、不抢 key）。
+- 历史包：`0.1.16-re.4` sha `55eccff1…`（未上机）；`0.1.16-re.3` sha `8cf58034…`（跨进程吞并失败）；
+  `0.1.16-re.2` sha `8d583c74…`（图标✅）；`0.1.15-re.1` sha `45c275bf…`（用户确认达标）。
+- 历史包：`0.1.16-re.4` sha `55eccff1…`（未上机）；`0.1.16-re.3` sha `8cf58034…`（跨进程吞并失败）；
+  `0.1.16-re.2` sha `8d583c74…`（图标✅）；`0.1.15-re.1` sha `45c275bf…`（用户确认达标）。
 - **未上源站**——发包/推 Release/合并产品仓库必须先问用户（长期授权只覆盖 CI 出包）。
 - 设备：iPhone 15 Pro · iOS 17.2.1 · RootHide（jbroot `274E246E91791CD7`，会随引导重建变化）。
 - **`45c275bf` 已实机验证（2026-12-14 diag.log 回传）：用户确认达到要求**。装包后 SpringBoard
