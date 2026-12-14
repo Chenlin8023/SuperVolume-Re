@@ -638,10 +638,12 @@ static float _SVHUDBackdropOpacity(void) {
     CGRect panelFrame = CGRectMake(x, y, contentW, SV_PANEL_H);
     CGRect cardFrame = CGRectIntersection(CGRectInset(panelFrame, -14.0, -12.0), sceneB);
     UIView *card = [[UIView alloc] initWithFrame:cardFrame];
-    card.backgroundColor = [UIColor colorWithWhite:0.0 alpha:_SVHUDBackdropOpacity()];
+    card.backgroundColor = [UIColor colorWithRed:0.16 green:0.09 blue:0.04
+                                           alpha:_SVHUDBackdropOpacity()];   // 暖棕衬底
     card.layer.cornerRadius = 24.0;
     card.layer.borderWidth = 0.5;
-    card.layer.borderColor = [UIColor.whiteColor colorWithAlphaComponent:0.12].CGColor;
+    card.layer.borderColor = [UIColor colorWithRed:1.0 green:0.85 blue:0.62
+                                             alpha:0.15].CGColor;           // 暖色描边
     card.userInteractionEnabled = NO;   // 纯视觉衬底
     [backdrop addSubview:card];
     SVHorizontalStrip *strip = [[SVHorizontalStrip alloc] initWithFrame:panelFrame];
