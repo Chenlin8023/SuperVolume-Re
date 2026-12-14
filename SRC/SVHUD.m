@@ -625,14 +625,25 @@ static float _SVHUDBackdropOpacity(void) {
     root.backgroundColor = UIColor.clearColor;
     for (UIView *v in root.subviews) [v removeFromSuperview];
 
+    // 【卡片化（re.6）】触摸拦截层保持全屏透明（点任意空白关闭的语义不变）；视觉衬底收缩为
+    // 胶囊条四周外扩的圆角卡片，卡片外全透明——不再有"整屏被覆盖"的观感。卡片是背景板的
+    // 非交互子视图：点卡片空白处 hit-test 落回背景板 → 同样触发关闭；胶囊在 strip 内不受影响。
     UIView *backdrop = [[UIView alloc] initWithFrame:root.bounds];
-    backdrop.backgroundColor = [UIColor colorWithWhite:0.0 alpha:_SVHUDBackdropOpacity()];
+    backdrop.backgroundColor = UIColor.clearColor;
     UITapGestureRecognizer *backdropTap =
         [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(backdropTap:)];
     [backdrop addGestureRecognizer:backdropTap];
     [root addSubview:backdrop];
 
     CGRect panelFrame = CGRectMake(x, y, contentW, SV_PANEL_H);
+    CGRect cardFrame = CGRectIntersection(CGRectInset(panelFrame, -14.0, -12.0), sceneB);
+    UIView *card = [[UIView alloc] initWithFrame:cardFrame];
+    card.backgroundColor = [UIColor colorWithWhite:0.0 alpha:_SVHUDBackdropOpacity()];
+    card.layer.cornerRadius = 24.0;
+    card.layer.borderWidth = 0.5;
+    card.layer.borderColor = [UIColor.whiteColor colorWithAlphaComponent:0.12].CGColor;
+    card.userInteractionEnabled = NO;   // 纯视觉衬底
+    [backdrop addSubview:card];
     SVHorizontalStrip *strip = [[SVHorizontalStrip alloc] initWithFrame:panelFrame];
     strip.delaysContentTouches = NO;
     strip.directionalLockEnabled = YES;

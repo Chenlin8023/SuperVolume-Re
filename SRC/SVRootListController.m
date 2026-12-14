@@ -91,7 +91,7 @@ static double _SVHUDDismissSeconds(void) {
         forKey:@"footerText"];
     [specs addObject:appsFooter];
 
-    PSSpecifier *opacityInput = [PSSpecifier preferenceSpecifierNamed:@"背景不透明度（%）"
+    PSSpecifier *opacityInput = [PSSpecifier preferenceSpecifierNamed:@"胶囊不透明度（%）"
         target:self set:@selector(setHUDOpacity:specifier:) get:@selector(readHUDOpacity:)
         detail:nil cell:PSEditTextCell edit:nil];
     opacityInput.identifier = @"SVHUDOpacityInput";
@@ -100,7 +100,7 @@ static double _SVHUDDismissSeconds(void) {
     [specs addObject:opacityInput];
 
     // 动态滑条：拖动/输入即写偏好 + appearanceChanged → HUD 实时重渲染（免重开面板）
-    PSSpecifier *opacitySlider = [PSSpecifier preferenceSpecifierNamed:@"背景不透明度"
+    PSSpecifier *opacitySlider = [PSSpecifier preferenceSpecifierNamed:@"胶囊不透明度"
         target:self set:@selector(setHUDOpacity:specifier:) get:@selector(readHUDOpacity:)
         detail:nil cell:PSSliderCell edit:nil];
     opacitySlider.identifier = @"SVHUDOpacitySlider";
@@ -110,14 +110,16 @@ static double _SVHUDDismissSeconds(void) {
     [opacitySlider setProperty:@NO forKey:@"isContinuous"];
     [specs addObject:opacitySlider];
 
-    // 【re.5】背景板遮罩：HUD 显示期间铺底，点背景板区域关闭 HUD（0=全透明仍拦截触摸）
-    PSSpecifier *backdropGroup = [PSSpecifier groupSpecifierWithName:@"背景板遮罩"];
-    [backdropGroup setProperty:@"HUD 显示期间铺底的遮罩浓度，默认 40%。点按背景板区域关闭 HUD，"
-        @"触摸不会穿透到底层界面；点音量胶囊区域只续期不关闭。设为 0 全透明，拦截仍生效。"
+    // 【re.6】卡片背景：胶囊条四周的圆角衬底卡片浓度；卡片外全透明，点任意空白关闭
+    PSSpecifier *backdropGroup = [PSSpecifier groupSpecifierWithName:@"卡片背景"];
+    [backdropGroup setProperty:@"HUD 显示期间胶囊条下方衬一张圆角卡片，浓度默认 40%；"
+        @"卡片外屏幕区域全透明。点卡片以外任意区域或卡片空白处关闭 HUD，触摸不会穿透；"
+        @"点胶囊只续期不关闭。设为 0 卡片隐形，拦截仍生效。与上方「胶囊不透明度」独立调节："
+        @"胶囊决定本体的可读性，卡片决定衬底深浅。"
         forKey:@"footerText"];
     [specs addObject:backdropGroup];
 
-    PSSpecifier *backdropInput = [PSSpecifier preferenceSpecifierNamed:@"遮罩浓度（%）"
+    PSSpecifier *backdropInput = [PSSpecifier preferenceSpecifierNamed:@"卡片背景浓度（%）"
         target:self set:@selector(setHUDBackdrop:specifier:) get:@selector(readHUDBackdrop:)
         detail:nil cell:PSEditTextCell edit:nil];
     backdropInput.identifier = @"SVHUDBackdropInput";
@@ -125,7 +127,7 @@ static double _SVHUDDismissSeconds(void) {
     [backdropInput setProperty:@(UIKeyboardTypeNumberPad) forKey:@"keyboardType"];
     [specs addObject:backdropInput];
 
-    PSSpecifier *backdropSlider = [PSSpecifier preferenceSpecifierNamed:@"背景板遮罩"
+    PSSpecifier *backdropSlider = [PSSpecifier preferenceSpecifierNamed:@"卡片背景"
         target:self set:@selector(setHUDBackdrop:specifier:) get:@selector(readHUDBackdrop:)
         detail:nil cell:PSSliderCell edit:nil];
     backdropSlider.identifier = @"SVHUDBackdropSlider";
@@ -201,8 +203,10 @@ static double _SVHUDDismissSeconds(void) {
         @"（YouTube、爱奇艺需实机验证）\n"
         @"· 混音不保证阻止应用主动暂停或后台挂起\n\n"
         @"背景板\n"
-        @"· HUD 显示期间铺一层背景板：点背景板区域关闭 HUD，触摸不会穿透到底层界面\n"
-        @"· 点音量胶囊区域只续期显示时间，不会关闭；遮罩浓度见上方「背景板遮罩」组\n\n"
+        @"· HUD 显示期间胶囊条下方衬一张圆角卡片：点卡片外任意区域或卡片空白处关闭 HUD，"
+        @"触摸不会穿透到底层界面\n"
+        @"· 点音量胶囊区域只续期显示时间，不会关闭；卡片浓度见上方「卡片背景」组，"
+        @"胶囊本体浓度用「胶囊不透明度」，两者独立\n\n"
         @"诊断日志\n"
         @"· 运行日志在 /var/mobile/Library/SuperVolumeRe/diag.log"
         @"（各应用的事件汇入同一文件；超过 256KB 自动从头重新记录）\n"
