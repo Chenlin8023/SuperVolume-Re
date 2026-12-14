@@ -11,9 +11,11 @@ SpringBoard 单宿主 HUD（横排竖胶囊）+ 白名单应用进程音频引�
 
 ## 2. 当前状态（2026-12-14）
 
-- 代码 head：`f85045b`（白名单页二期）+ 快照 `4d36b30`；CI 全绿。
-- **现役包**：`artifacts/roothide-package/com.chenlin8023.supervolume.re_0.1.15-re.1_iphoneos-arm64e.deb`
-  sha256 `45c275bf…`（终审 isa 10/10 + 4/4 全 auth、plain=0）。
+- 代码 head：`62af3bc`（发版改造 0.1.16-re.1）+ 快照见 git log；CI 全绿。
+- **冒烟候发包**：`artifacts/roothide-package/com.chenlin8023.supervolume.re_0.1.16-re.1_iphoneos-arm64e.deb`
+  sha256 `6965696f…`（62af3bc，发版瘦身+面板日志说明；终审全绿 isa 10/10 + 4/4 auth、plain=0）。
+  **待实机冒烟**：语义日志落盘 / 面板说明可见 / 抖音音量 / HUD 三源 / 双指 / 点空白关。
+- **上一验证包**：`com.chenlin8023.supervolume.re_0.1.15-re.1_iphoneos-arm64e.deb` sha256 `45c275bf…`（用户确认达标）。
 - **未上源站**——发包/推 Release/合并产品仓库必须先问用户（长期授权只覆盖 CI 出包）。
 - 设备：iPhone 15 Pro · iOS 17.2.1 · RootHide（jbroot `274E246E91791CD7`，会随引导重建变化）。
 - **`45c275bf` 已实机验证（2026-12-14 diag.log 回传）：用户确认达到要求**。装包后 SpringBoard
