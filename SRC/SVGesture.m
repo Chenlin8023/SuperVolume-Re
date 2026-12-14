@@ -10,6 +10,14 @@
 #import <notify.h>
 #import <UIKit/UIKit.h>
 
+// 【re.5】双指下滑呼出总开关（gestureSummonEnabled，默认开；面板可关，实时读偏好）
+BOOL _SVGestureSummonEnabled(void) {
+    id v = CFBridgingRelease(CFPreferencesCopyValue(
+        (__bridge CFStringRef)SV_KEY_GESTURE_SUMMON, (__bridge CFStringRef)SV_DOMAIN,
+        kCFPreferencesCurrentUser, kCFPreferencesAnyHost));
+    return v ? [v boolValue] : YES;
+}
+
 #pragma mark - 手势开关状态通道（@0x185f8 / @0x1876c）
 
 static int _SVGestureLandscapeToken = -1;
@@ -100,6 +108,7 @@ BOOL _SVGestureLandscapeEnabled(void) {
 
 // @0x4850 — 横屏窗口且"横屏手势"开关关 → 不接收（识别器压根不启动，避免横屏游戏误触）
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gr shouldReceiveTouch:(UITouch *)touch {
+    if (!_SVGestureSummonEnabled()) return NO;
     UIWindow *w = touch.window ?: (UIWindow *)touch.view;
     if (_SVWindowLandscape(w) && !_SVGestureLandscapeEnabled()) return NO;
     return YES;

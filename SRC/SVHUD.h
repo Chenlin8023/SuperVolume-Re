@@ -77,6 +77,8 @@ void _SVRefreshAppSwipes(void);
 // 横屏判定与横屏手势开关（SVGesture.m）
 BOOL _SVWindowLandscape(UIWindow *window);
 BOOL _SVGestureLandscapeEnabled(void);
+// 双指下滑呼出总开关（SVGesture.m 实现；桌面质心路径与应用识别器路径共用，re.5）
+BOOL _SVGestureSummonEnabled(void);
 // 调试期：pid → 白名单 bundle（应用侧日志中继用；排障收尾后移除）
 NSString *_SVBundleForPID(pid_t pid);
 #ifdef __cplusplus

@@ -32,6 +32,8 @@
 #define SV_KEY_HUD_SECONDS   @"hudDismissSeconds"    // 1–120，默认 5，inf→5
 #define SV_KEY_HUD_OPACITY   @"hudBackgroundOpacity" // 0–100（%），默认 70
 #define SV_KEY_LANDSCAPE     @"gestureLandscapeEnabled"
+#define SV_KEY_BACKDROP_OPACITY @"hudBackdropOpacity"  // 0–100（%），默认 40，背景板遮罩不透明度
+#define SV_KEY_GESTURE_SUMMON   @"gestureSummonEnabled" // 双指下滑呼出开关，默认开
 
 // 增益 state 位域（notify_set_state 64 位）
 //   bit63 = 有效标记；bit62 = mix；bit16 = active；低 16 位 = gain*10000

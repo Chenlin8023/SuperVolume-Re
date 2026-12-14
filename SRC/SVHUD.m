@@ -246,6 +246,7 @@ void _SVObserveWindowEvent(UIWindow *wnd, UIEvent *event) {
     if (!event || event.type != UIEventTypeTouches) return;
     NSSet<UITouch *> *touches = event.allTouches;
     if (touches.count == 0) return;
+    if (!_SVGestureSummonEnabled()) return;   // 【re.5】双指呼出开关关 → 桌面质心路径也停
 
     // ---- 双指下滑：质心位移 dy>=70 且 |dx|*1.25<dy（阈值同原版） ----
     NSInteger active = 0;
@@ -595,6 +596,15 @@ NSString *_SVBundleForPID(pid_t pid) {
               NSStringFromCGRect(_window.frame), @(_window.windowLevel));
 }
 
+// 【背景板（re.5）】遮罩不透明度 0-100%，默认 40（0=全透但仍拦截触摸）
+static float _SVHUDBackdropOpacity(void) {
+    id v = _SVRead(SV_KEY_BACKDROP_OPACITY);
+    double d = 40.0;
+    if ([v respondsToSelector:@selector(doubleValue)]) d = [v doubleValue];
+    if (isinf(d)) return 0.4f;
+    return (float)(MIN(100.0, MAX(0.0, d)) / 100.0);
+}
+
 // @0xb27c — 横排竖向胶囊条；透明度改动点 B 在内层 blur/tint 两行
 - (void)renderCapsules {
     if (!_window) return;
@@ -616,7 +626,7 @@ NSString *_SVBundleForPID(pid_t pid) {
     for (UIView *v in root.subviews) [v removeFromSuperview];
 
     UIView *backdrop = [[UIView alloc] initWithFrame:root.bounds];
-    backdrop.backgroundColor = UIColor.clearColor;
+    backdrop.backgroundColor = [UIColor colorWithWhite:0.0 alpha:_SVHUDBackdropOpacity()];
     UITapGestureRecognizer *backdropTap =
         [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(backdropTap:)];
     [backdrop addGestureRecognizer:backdropTap];

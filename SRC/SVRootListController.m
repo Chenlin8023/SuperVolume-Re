@@ -110,6 +110,31 @@ static double _SVHUDDismissSeconds(void) {
     [opacitySlider setProperty:@NO forKey:@"isContinuous"];
     [specs addObject:opacitySlider];
 
+    // 【re.5】背景板遮罩：HUD 显示期间铺底，点背景板区域关闭 HUD（0=全透明仍拦截触摸）
+    PSSpecifier *backdropGroup = [PSSpecifier groupSpecifierWithName:@"背景板遮罩"];
+    [backdropGroup setProperty:@"HUD 显示期间铺底的遮罩浓度，默认 40%。点按背景板区域关闭 HUD，"
+        @"触摸不会穿透到底层界面；点音量胶囊区域只续期不关闭。设为 0 全透明，拦截仍生效。"
+        forKey:@"footerText"];
+    [specs addObject:backdropGroup];
+
+    PSSpecifier *backdropInput = [PSSpecifier preferenceSpecifierNamed:@"遮罩浓度（%）"
+        target:self set:@selector(setHUDBackdrop:specifier:) get:@selector(readHUDBackdrop:)
+        detail:nil cell:PSEditTextCell edit:nil];
+    backdropInput.identifier = @"SVHUDBackdropInput";
+    [backdropInput setProperty:@40 forKey:@"default"];
+    [backdropInput setProperty:@(UIKeyboardTypeNumberPad) forKey:@"keyboardType"];
+    [specs addObject:backdropInput];
+
+    PSSpecifier *backdropSlider = [PSSpecifier preferenceSpecifierNamed:@"背景板遮罩"
+        target:self set:@selector(setHUDBackdrop:specifier:) get:@selector(readHUDBackdrop:)
+        detail:nil cell:PSSliderCell edit:nil];
+    backdropSlider.identifier = @"SVHUDBackdropSlider";
+    [backdropSlider setProperty:@0 forKey:@"min"];
+    [backdropSlider setProperty:@100 forKey:@"max"];
+    [backdropSlider setProperty:@YES forKey:@"showValue"];
+    [backdropSlider setProperty:@NO forKey:@"isContinuous"];
+    [specs addObject:backdropSlider];
+
     PSSpecifier *secondsGroup = [PSSpecifier groupSpecifierWithName:@"HUD 自动关闭"];
     [secondsGroup setProperty:@"1–120 秒，默认 5 秒。输入后收起键盘保存，或拖动滑块调整；"
         @"下次呼出面板生效。" forKey:@"footerText"];
@@ -134,9 +159,19 @@ static double _SVHUDDismissSeconds(void) {
     [specs addObject:secondsSlider];
 
     PSSpecifier *gestureGroup = [PSSpecifier groupSpecifierWithName:@"双指下滑手势"];
-    [gestureGroup setProperty:@"竖屏默认启用。横屏默认关闭，避免游戏和横屏应用里误触；"
-        @"需要横屏呼出时再打开下面开关。修改后立即生效。" forKey:@"footerText"];
+    [gestureGroup setProperty:@"双指下滑呼出默认启用，不需要时可用下方开关整体关闭。"
+        @"横屏默认关闭，避免游戏和横屏应用里误触；需要横屏呼出时再打开横屏开关。修改后立即生效。"
+        forKey:@"footerText"];
     [specs addObject:gestureGroup];
+
+    PSSpecifier *summon = [PSSpecifier preferenceSpecifierNamed:@"双指下滑呼出"
+        target:self set:@selector(setPreferenceValue:specifier:) get:@selector(readPreferenceValue:)
+        detail:nil cell:PSSwitchCell edit:nil];
+    [summon setProperty:SV_DOMAIN forKey:@"defaults"];
+    [summon setProperty:SV_KEY_GESTURE_SUMMON forKey:@"key"];
+    [summon setProperty:@YES forKey:@"default"];
+    [summon setProperty:SV_NOTIF_CHANGED forKey:@"PostNotification"];
+    [specs addObject:summon];
 
     PSSpecifier *landscape = [PSSpecifier preferenceSpecifierNamed:@"横屏（游戏）也启用"
         target:self set:@selector(setPreferenceValue:specifier:) get:@selector(readPreferenceValue:)
@@ -165,6 +200,9 @@ static double _SVHUDDismissSeconds(void) {
         @"· AVPlayer / AVAudioPlayer / AVSampleBufferAudioRenderer 路径"
         @"（YouTube、爱奇艺需实机验证）\n"
         @"· 混音不保证阻止应用主动暂停或后台挂起\n\n"
+        @"背景板\n"
+        @"· HUD 显示期间铺一层背景板：点背景板区域关闭 HUD，触摸不会穿透到底层界面\n"
+        @"· 点音量胶囊区域只续期显示时间，不会关闭；遮罩浓度见上方「背景板遮罩」组\n\n"
         @"诊断日志\n"
         @"· 运行日志在 /var/mobile/Library/SuperVolumeRe/diag.log"
         @"（各应用的事件汇入同一文件；超过 256KB 自动从头重新记录）\n"
@@ -236,6 +274,45 @@ static double _SVHUDDismissSeconds(void) {
     notify_post(SV_NOTIF_APPEARANCE_CHANGED.UTF8String);
     NSString *twin = [specifier.identifier isEqualToString:@"SVHUDOpacitySlider"]
         ? @"SVHUDOpacityInput" : @"SVHUDOpacitySlider";
+    PSSpecifier *other = [self specifierForID:twin];
+    if (other) [self reloadSpecifier:other];
+}
+
+// 【re.5】背景板遮罩（hudBackdropOpacity 0-100，默认 40；结构同 setHUDOpacity 双 specifier 同步）
+- (id)readHUDBackdrop:(PSSpecifier *)specifier {
+    id v = _SVRead(SV_KEY_BACKDROP_OPACITY);
+    double d = 40.0;
+    if ([v respondsToSelector:@selector(doubleValue)]) d = [v doubleValue];
+    if (isinf(d)) d = 40.0;
+    d = MIN(100.0, MAX(0.0, d));
+    if ([specifier.identifier isEqualToString:@"SVHUDBackdropInput"])
+        return [@((NSInteger)d) stringValue];
+    return @(d);
+}
+
+- (void)setHUDBackdrop:(id)value specifier:(PSSpecifier *)specifier {
+    double v = 0;
+    if ([specifier.identifier isEqualToString:@"SVHUDBackdropInput"]) {
+        NSString *s = [[value description] stringByTrimmingCharactersInSet:
+            [NSCharacterSet whitespaceAndNewlineCharacterSet]] ?: @"";
+        NSScanner *sc = [NSScanner scannerWithString:s];
+        NSInteger n = 0;
+        if (![sc scanInteger:&n] || !sc.isAtEnd || n < 0 || n > 100) {
+            [self reloadSpecifier:specifier];
+            return;
+        }
+        v = n;
+    } else {
+        v = [value doubleValue];
+        if (isinf(v)) return;
+        v = MIN(100.0, MAX(0.0, v));
+    }
+    CFPreferencesSetValue((__bridge CFStringRef)SV_KEY_BACKDROP_OPACITY, (__bridge CFTypeRef)@(v),
+        (__bridge CFStringRef)SV_DOMAIN, kCFPreferencesCurrentUser, kCFPreferencesAnyHost);
+    CFPreferencesAppSynchronize((__bridge CFStringRef)SV_DOMAIN);
+    notify_post(SV_NOTIF_CHANGED.UTF8String);   // reloadSettings → HUD 可见时即重渲染背景板
+    NSString *twin = [specifier.identifier isEqualToString:@"SVHUDBackdropSlider"]
+        ? @"SVHUDBackdropInput" : @"SVHUDBackdropSlider";
     PSSpecifier *other = [self specifierForID:twin];
     if (other) [self reloadSpecifier:other];
 }
