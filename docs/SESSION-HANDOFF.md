@@ -17,13 +17,12 @@ SpringBoard 单宿主 HUD（横排竖胶囊）+ 白名单应用进程音频引�
   回退 re.2/re.3 的 sendEvent 吞并与跨进程通道（应用侧通道实测不可靠且误伤胶囊点击），
   净 -69 行；终审全绿 isa 10/10 + 4/4 auth、plain=0）。
   **待实机冒烟**：抖音视频区点空白关 HUD 不暂停且胶囊仍可调音量 / Sileo 图标 / 语义日志 / 三源/双指/胶囊拖动。
-- **冒烟候发包（定版候选）**：`artifacts/roothide-package/com.chenlin8023.supervolume.re_0.1.16-re.8_iphoneos-arm64e.deb`
-  sha256 `222472d9…`（391737a，89,732 字节；终审全绿 isa 10/10 + 4/4 auth、plain=0）。
-  re.8 = 视觉定版：**移除卡片装饰**，触摸层全屏 2% 隐形黑（点任意空白关闭），胶囊条屏幕中部居中、
-  可视上限 7 个超出左滑；删「卡片背景」组与 hudBackdropOpacity（触摸浓度=常量）；保留「HUD 呼出」
-  双开关（双指下滑 / 音量变化）。**用户实测通过后即推送仓库+上架越狱源**（发布需用户最终点头，
-  README 需注明复现自 com.xx.supervolume 0.1.15、仅供学习研究）。
-  源码规模：14 文件 ~3,656 行（复原层~60% / 原创增强~30% / 工程设施~10%）。
+- **已发版（2026-12-15）**：`0.1.16-re.8` deb sha `222472d9…`
+  - GitHub Release：https://github.com/Chenlin8023/SuperVolume-Re/releases/tag/v0.1.16-re.8
+  - 越狱源：https://chenlin8023.github.io/ （Packages/depictions/sileodepictions 已生成，--check 通过，
+    线上 deb 哈希回抓与本地一致）；meta 条目在 `root-site/repo-meta.json`
+  - 许可：MIT（LICENSE + README 许可节，含净室复原范围声明）
+  - 实机验证日志：diag(6) 1 小时 104 show / 48 backdrop tap / 零异常
   re.7 = ①全屏关闭修复：SB 覆盖窗触摸仲裁只认非透明渲染区（re.6 全 clear 卡片外穿透实锤），
   触摸层改 2% 隐形黑全屏截断；②卡片改暖色玻璃（systemUltraThinMaterialDark + 暖琥珀衬色，
   浓度=hudBackdropOpacity）；③卡片定版：固定横卡左右留白 24pt、垂直居中、圆角 24、胶囊居中、
