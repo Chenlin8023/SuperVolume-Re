@@ -27,7 +27,8 @@ SpringBoard 单宿主 HUD（横排竖胶囊）+ 白名单应用进程音频引�
 |---|---|
 | 面板开合/总开关/透明度滑条（实时）/自动关闭秒数 | ✅ 实机 |
 | 音量键呼出（hardkey.inc/dec + SBVolumeControl + poll 三源） | ✅ 实机 |
-| 点空白关闭（UIWindow sendEvent 挂钩内判定） | ✅ 实机 |
+| 点空白关闭（UIWindow sendEvent 挂钩内判定） | ✅ 实机（吞并版待复验，re.2 起） |
+| 插件图标（bundle PNG×3 + control `Icon:` 字段，re.2 起） | ❓ 待验：Sileo 列表 + Settings 列表 |
 | 桌面双指下滑呼出（dy≥70 且 \|dx\|×1.25<dy） | ✅ 实机（_UISystemGestureWindow） |
 | 守护进程按白名单重写注入名单 | ✅ 实机（filter updated bundles=6） |
 | 抖音注入 + 引擎全活 + **音量调节生效** | ✅ 实机（PCM_CB b=1 / PCM_BIND b=1） |
@@ -54,7 +55,8 @@ SpringBoard 单宿主 HUD（横排竖胶囊）+ 白名单应用进程音频引�
    中继骨架供最终用户自助分析，删触摸流/probe/TICK 等调试打点（§5 已按 2026-12-14 用户决策修订）；
    面板加日志地址说明（`/var/mobile/Library/SuperVolumeRe/diag.log`）；control bump →
    语法自检 → push CI → `_collect.sh` 终审 → 快照 `[skip ci]`。
-2. **实机冒烟**（改造后的新构建）：语义日志仍正常落盘 + 面板/抖音音量/HUD 三源呼出/双指/点空白关。
+2. **实机冒烟**（re.2 包）：语义日志落盘；面板底部「诊断日志」说明；**抖音点空白关 HUD 不再同时暂停视频**；
+   Sileo 列表出现图标；HUD 三源呼出/双指/胶囊拖动；Settings → 开发者列表图标。
    QQ阅读已通过使用检验（2026-12-14），不再单独复验；白名单页无功能调整（RE 阶段收尾）。
 3. **发包**：用户批准后推 Release/上源站（未获批准前不动）。
 4. 止血开关：总开关关 = 守护进程把 filter 收回为仅 SpringBoard（偏离原版，GUI 级应急）。
@@ -74,8 +76,10 @@ SpringBoard 单宿主 HUD（横排竖胶囊）+ 白名单应用进程音频引�
 
 ## 4. 偏离原版清单（都是有意为之，别"修"回去）
 
-1. 改动 A/B/C：音量键呼出、点空白关、面板水平居中、HUD 材质可读性（SystemMaterial + tint ×0.35）、
-   动态透明度滑条、待连接语义备注。
+1. 改动 A/B/C：音量键呼出、点空白关（**吞并版**（re.2 起）：HUD 可见期胶囊外**新按下**的触摸关 HUD
+   且整个生命周期不派发给原窗口——抖音点空白关 HUD 同时暂停视频的透传 bug 即此修；
+   HUD 显示前已按下的触摸不吞，中途调音量键后继续滚动不受影响）、面板水平居中、
+   HUD 材质可读性（SystemMaterial + tint ×0.35）、动态透明度滑条、待连接语义备注。
 2. **三管线独立缩放**：拆掉原版「见过托管播放器/有队列就放弃 PCM」的启发式（抖音系必死）；
    render/notify gain 无条件 `_SVOutputGain()`；`_SVApply` 只受接管位控制。
 3. **`_SVForcePCM`（汽水特例）整体移除**。

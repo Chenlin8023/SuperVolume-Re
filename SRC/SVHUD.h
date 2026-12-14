@@ -67,8 +67,9 @@ extern "C" {
 // 调试期自证：白名单条目数（SVDiag.h，排障收尾后移除）
 NSUInteger _SVHUDSavedCount(void);
 float _SVMediaVolume(void);
-// UIWindow sendEvent: 挂钩转入的窗口事件观察（点空白关闭 + 双指下滑呼出）
-void _SVObserveWindowEvent(UIWindow *wnd, UIEvent *event);
+// UIWindow sendEvent: 挂钩转入的窗口事件观察（点空白关闭+吞并 + 双指下滑呼出）
+// 返回 YES = 该事件被吞并（不派发给原窗口）
+BOOL _SVObserveWindowEvent(UIWindow *wnd, UIEvent *event);
 // 双指下滑手势安装（SpringBoard 与 app 共用；@0x64d0/@0x11c98/@0x18dc8）
 void _SVInstallAppSwipe(UIWindow *win);
 void _SVStartSwipeObservation(void);

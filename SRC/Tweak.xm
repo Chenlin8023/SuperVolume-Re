@@ -18,11 +18,11 @@ static void SVVolumeSummon(NSString *reason) {
 }
 
 // 【改动 A】窗口事件观察挂钩：SpringBoard 所有窗口的触摸都经过 UIWindow sendEvent:。
-// 只在原实现之前做观察（见 SVHUD.m _SVObserveWindowEvent），事件照常派发。
+// 观察双指呼出；HUD 可见期胶囊外新触摸被吞并（关 HUD 不透传触发底层应用，见 SVHUD.m）。
 static void (*_SVOrigSendEvent)(id, SEL, UIEvent *);
 static void _SVObserveSendEvent(UIWindow *wnd, SEL _cmd, UIEvent *event) {
-    _SVObserveWindowEvent(wnd, event);
-    _SVOrigSendEvent(wnd, _cmd, event);
+    if (!_SVObserveWindowEvent(wnd, event))
+        _SVOrigSendEvent(wnd, _cmd, event);
 }
 static void SVInstallWindowEventObserver(void) {
     Class cls = objc_getClass("UIWindow");

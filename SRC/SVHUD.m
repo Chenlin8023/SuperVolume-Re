@@ -233,15 +233,15 @@ void _SVPublishGestureLandscape(void) {
 
 #pragma mark - 窗口事件观察（改动 A：点空白关闭 + 双指下滑呼出）
 
-// 由 Tweak.xm 的 UIWindow sendEvent: 挂钩转入。只观察、不改派发：原事件照常交给窗口。
+// 由 Tweak.xm 的 UIWindow sendEvent: 挂钩转入。观察双指呼出；HUD 可见期胶囊外新按下的
+// 触摸关闭 HUD 并整段吞并（不派发给原窗口——关闭手势不再透传触发底层应用，如视频暂停）。
 // 为什么不用手势识别器：HUD 窗口只有胶囊条大小，条外的"空白"属于别的窗口；
 // 且这台设备上桌面两指触摸被 _UISystemGestureWindow 接走（diag.log 实锤），
 // 挂在普通窗口上的识别器永远只看到单指。
-static NSMapTable<UITouch *, NSDictionary *> *_SVTouchBegins;  // 按下的 touch -> {ts, x, y}
+static NSHashTable<UITouch *> *_SVSwallowed;  // 吞并中的触摸（weak：UITouch 生命周期短，防指针复用误判）
 static BOOL _SVTwoFingerActive;
 static UIWindow *_SVTwoFingerWindow;
 static CGPoint _SVTwoFingerStart, _SVTwoFingerCur;
-static NSTimeInterval _SVHUDShownAt;
 static NSTimeInterval _SVTwoFingerLastPost = -1;
 
 // 触摸点是否落在任一胶囊内（胶囊的 accessibilityIdentifier = bundle）
@@ -255,10 +255,10 @@ static BOOL _SVTouchInCapsule(UIWindow *hudWindow, UITouch *touch) {
     return NO;
 }
 
-void _SVObserveWindowEvent(UIWindow *wnd, UIEvent *event) {
-    if (!event || event.type != UIEventTypeTouches) return;
+BOOL _SVObserveWindowEvent(UIWindow *wnd, UIEvent *event) {
+    if (!event || event.type != UIEventTypeTouches) return NO;
     NSSet<UITouch *> *touches = event.allTouches;
-    if (touches.count == 0) return;
+    if (touches.count == 0) return NO;
     UIWindow *hudWindow = _SVController.window;
     BOOL hudVisible = hudWindow && !hudWindow.isHidden;
 
@@ -294,34 +294,33 @@ void _SVObserveWindowEvent(UIWindow *wnd, UIEvent *event) {
             notify_post(SV_NOTIF_OPEN.UTF8String);
         }
     }
-    if (!hudVisible) return;
-
-    // ---- 点空白关闭：HUD 显示期间，任何窗口里的单击，只要不在胶囊上 ----
-    if (!_SVTouchBegins) _SVTouchBegins = [NSMapTable strongToStrongObjectsMapTable];
+    // ---- 点空白关闭 + 事件吞并：HUD 可见期胶囊外新按下的触摸 ----
+    // 吞并覆盖整个触摸生命周期（began→ended/cancelled）：只吞"结束"会让应用拿到
+    // 有 began 无 ended 的半触摸，残留在窗口活动触摸表里污染下一次手势。
+    // HUD 显示前已按下的触摸不吞（中途调音量键后继续滚动不受影响）。
+    if (!_SVSwallowed) _SVSwallowed = [NSHashTable weakObjectsHashTable];
+    BOOL swallow = NO, hideNow = NO;
     for (UITouch *t in touches) {
         if (t.window && t.window != wnd) continue;
-        if (t.phase == UITouchPhaseBegan) {
-            CGPoint p = [t locationInView:wnd];
-            [_SVTouchBegins setObject:@{@"ts": @(t.timestamp), @"x": @(p.x), @"y": @(p.y)}
-                               forKey:t];
-        } else if (t.phase == UITouchPhaseEnded) {
-            NSDictionary *b = [_SVTouchBegins objectForKey:t];
-            [_SVTouchBegins removeObjectForKey:t];
-            if (!b) continue;
-            CGPoint loc = [t locationInView:wnd];
-            BOOL isTap = (t.timestamp - [b[@"ts"] doubleValue] <= 0.4)
-                && fabs(loc.x - [b[@"x"] doubleValue]) <= 12.0
-                && fabs(loc.y - [b[@"y"] doubleValue]) <= 12.0;
-            // 刚弹出后的极短窗口内不判（避免把触发弹出的那次点击自己算进去）
-            if (isTap && NSProcessInfo.processInfo.systemUptime - _SVHUDShownAt > 0.3
-                && !_SVTouchInCapsule(hudWindow, t)) {
-                SVDiagLog(@"blank tap -> hide window=%@", NSStringFromClass(wnd.class));
-                [_SVController hide];
-            }
-        } else if (t.phase == UITouchPhaseCancelled) {
-            [_SVTouchBegins removeObjectForKey:t];
+        UITouchPhase ph = t.phase;
+        if ([_SVSwallowed containsObject:t]) {
+            swallow = YES;
+            if (ph == UITouchPhaseEnded || ph == UITouchPhaseCancelled)
+                [_SVSwallowed removeObject:t];
+            continue;
+        }
+        if (hudVisible && ph == UITouchPhaseBegan && !_SVTouchInCapsule(hudWindow, t)) {
+            [_SVSwallowed addObject:t];
+            swallow = YES;
+            hideNow = YES;
         }
     }
+    if (hideNow) {
+        _SVTwoFingerActive = NO;  // 吞并的手势不参与双指结算（防抬起时结算又 post open 重弹）
+        SVDiagLog(@"blank touch swallowed -> hide");
+        [_SVController hide];
+    }
+    return swallow;
 }
 
 // @0x18dc8 — 全场景全窗口补装（应用激活/场景激活时刷一遍）
@@ -635,7 +634,6 @@ NSString *_SVBundleForPID(pid_t pid) {
                                          userInfo:nil repeats:YES];
     [NSRunLoop.mainRunLoop addTimer:_volumeTimer forMode:NSRunLoopCommonModes];
     _openCount++;
-    _SVHUDShownAt = NSProcessInfo.processInfo.systemUptime;  // 点空白判定的起算点
     SVDiagLog(@"show ok running=%lu frame=%@ level=%@", (unsigned long)_runningEntries.count,
               NSStringFromCGRect(_window.frame), @(_window.windowLevel));
 }
