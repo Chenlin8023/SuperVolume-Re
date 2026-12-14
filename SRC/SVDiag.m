@@ -1,4 +1,4 @@
-// SVDiag.m — 调试期自证日志实现（说明见 SVDiag.h）
+// SVDiag.m — 常驻诊断日志实现（说明见 SVDiag.h；发版瘦身：删调试打点、保语义事件）
 // 三个 Mach-O 各自编入一份（独立二进制，无共享符号）。只走 POSIX：fprintf/fopen，
 // 不依赖 NSLog（设备无终端读不到）。
 #import "SVDiag.h"
@@ -119,8 +119,9 @@ void SVDiagRelay(uint32_t event, uint32_t a, uint32_t b) {
 }
 
 void SVDiagRelayLog(uint64_t state, NSString *bundle) {
+    // 按事件号定下标；7/8（原 TICK/TICK2）已摘除，占位符保持对齐
     static NSString *const names[] = {
-        @"?", @"LOAD", @"STATE", @"QUEUE", @"PCM_CB", @"PCM_BIND", @"?", @"TICK", @"TICK2",
+        @"?", @"LOAD", @"STATE", @"QUEUE", @"PCM_CB", @"PCM_BIND", @"?", @"?", @"?",
         @"PLAYER", @"SESSION", @"POLICY", @"REPAIR", @"FG", @"STARTUP", @"LIFECYCLE",
     };
     uint32_t pid = state & 0x1FFFF;

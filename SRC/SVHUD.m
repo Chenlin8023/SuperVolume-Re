@@ -197,7 +197,13 @@ void _SVInstallAppSwipe(UIWindow *win) {
     pan.allowedTouchTypes = @[@(UITouchTypeDirect)];
     pan.delegate = [SVAppSwipeAction shared];
     [win addGestureRecognizer:pan];
-    SVDiagLog(@"swipe gesture installed window=%@", cls);
+    // 发版瘦身：每个窗口类只记一次（此前每次建窗都打）
+    static NSMutableSet<NSString *> *_SVSwipeInstallLogged;
+    if (!_SVSwipeInstallLogged) _SVSwipeInstallLogged = [NSMutableSet set];
+    if (![_SVSwipeInstallLogged containsObject:cls]) {
+        [_SVSwipeInstallLogged addObject:cls];
+        SVDiagLog(@"swipe gesture installed window=%@", cls);
+    }
     os_log(OS_LOG_DEFAULT, "HUD swipe installed app=%{public}@ window=%{public}@",
            NSBundle.mainBundle.bundleIdentifier, cls);
 }
@@ -280,8 +286,6 @@ void _SVObserveWindowEvent(UIWindow *wnd, UIEvent *event) {
         _SVTwoFingerActive = NO;  // 已有手指抬起：结算
         CGFloat dx = _SVTwoFingerCur.x - _SVTwoFingerStart.x;
         CGFloat dy = _SVTwoFingerCur.y - _SVTwoFingerStart.y;
-        SVDiagLog(@"two-finger ended dx=%.1f dy=%.1f window=%@", dx, dy,
-                  NSStringFromClass(wnd.class));
         NSTimeInterval now = NSProcessInfo.processInfo.systemUptime;
         if (dy >= SV_SWIPE_MIN_DY && fabs(dx) * SV_SWIPE_DX_RATIO < dy
             && !(_SVWindowLandscape(wnd) && !_SVGestureLandscapeEnabled())

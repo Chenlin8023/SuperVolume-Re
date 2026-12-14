@@ -1066,7 +1066,7 @@ void SVAudioEngineInstall(void) {
     // block 340 @0x12a6c — 窗口出现/成 key/应用激活时补装双指下滑手势
     dispatch_async(mainQ, ^{ _SVStartSwipeObservation(); });
 
-    // block 342/344 @0x12a94 — 2s×30 次状态自证（原版 os_log；这里同时中继给 SpringBoard 日志）
+    // block 342/344 @0x12a94 — 2s×30 次状态自证（原版 os_log；TICK/TICK2 中继已随发版瘦身摘除）
     dispatch_async(mainQ, ^{
         __block int remaining = 30;
         [NSTimer scheduledTimerWithTimeInterval:2.0 repeats:YES block:^(NSTimer *timer) {
@@ -1079,26 +1079,6 @@ void SVAudioEngineInstall(void) {
                    (unsigned long)_SVPlayers.count, _SVToken >= 0 ? 0 : -1, valid,
                    _SVRendererVolumeOriginal != nil, (long)_SVRendererBuffers);
             _SVPCMDiagnostics();
-            int queues = 0;
-            pthread_mutex_lock(&_SVOutputLock);
-            for (int i = 0; i < 64; i++) if (_SVQueues[i]) queues++;
-            pthread_mutex_unlock(&_SVOutputLock);
-            int cbSlots = 0, bindSlots = 0, pcmCount = 0;
-            pthread_mutex_lock(&_SVPCMLock);
-            pcmCount = _SVPCMCount;
-            for (int i = 0; i < pcmCount; i++) {
-                if (_SVPCMContexts[i].origCB) cbSlots++;
-                if (_SVPCMContexts[i].bindSlot && _SVPCMContexts[i].notifySkip) bindSlots++;
-            }
-            pthread_mutex_unlock(&_SVPCMLock);
-            SVDBG(TICK, (uint32_t)(_SVPlayers.count & 0xFF)
-                    | ((uint32_t)(_SVRenderers.count & 0xFF) << 8),
-                  (uint32_t)(_SVPreferPCM ? 1 : 0)
-                  | ((_SVManagedPlayerSeen ? 1 : 0) << 2) | ((_SVActive ? 1 : 0) << 3)
-                  | ((uint32_t)(queues & 0xF) << 4));
-            SVDBG(TICK2, (uint32_t)(_SVPCMTotalRendered & 0xFFFF),
-                  (uint32_t)(cbSlots & 0xF) | ((uint32_t)(bindSlots & 0xF) << 4)
-                  | ((uint32_t)(pcmCount & 0xFF) << 8));
             if (--remaining == 0) [timer invalidate];
         }];
     });

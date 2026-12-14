@@ -164,7 +164,11 @@ static double _SVHUDDismissSeconds(void) {
         @"音频支持\n"
         @"· AVPlayer / AVAudioPlayer / AVSampleBufferAudioRenderer 路径"
         @"（YouTube、爱奇艺需实机验证）\n"
-        @"· 混音不保证阻止应用主动暂停或后台挂起"
+        @"· 混音不保证阻止应用主动暂停或后台挂起\n\n"
+        @"诊断日志\n"
+        @"· 运行日志在 /var/mobile/Library/SuperVolumeRe/diag.log"
+        @"（各应用的事件汇入同一文件；超过 256KB 自动从头重新记录）\n"
+        @"· 可用 Filza 等文件管理器取回，反馈问题时请附上"
         forKey:@"footerText"];
     [specs addObject:about];
 

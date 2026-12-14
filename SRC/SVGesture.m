@@ -54,7 +54,7 @@ BOOL _SVGestureLandscapeEnabled(void) {
     return _SVGestureStateRead(@"com.xx.superVolume/gestureLandscapeState", &token);
 }
 
-#pragma mark - SVHUDDownPan（2 指下滑识别器，原版带触摸跟踪日志）
+#pragma mark - SVHUDDownPan（2 指下滑识别器；触摸跟踪打点已随发版瘦身摘除）
 
 @implementation SVHUDDownPan
 
@@ -70,23 +70,18 @@ BOOL _SVGestureLandscapeEnabled(void) {
 - (BOOL)canPreventGestureRecognizer:(UIGestureRecognizer *)prevented { return NO; }
 - (BOOL)canBePreventedByGestureRecognizer:(UIGestureRecognizer *)other { return NO; }
 
-// @0x4100 — began 时清请求位（体 TODO：touchesMoved 跟踪日志 .c:4210 区）
+// @0x4100 — 原版带触摸跟踪日志（体 TODO：touchesMoved .c:4210 区）；发布形态仅留方法面
 - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
     [super touchesBegan:touches withEvent:event];
-    SVDiagLog(@"pan touchesBegan touches=%lu eventTouches=%lu window=%@ state=%ld",
-              (unsigned long)touches.count, (unsigned long)event.allTouches.count,
-              NSStringFromClass(self.view.class), (long)self.state);
 }
 
 - (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
     [super touchesEnded:touches withEvent:event];
-    SVDiagLog(@"pan touchesEnded state=%ld", (long)self.state);
 }
 
 // @0x4608
 - (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
     [super touchesCancelled:touches withEvent:event];
-    SVDiagLog(@"pan touchesCancelled state=%ld", (long)self.state);
 }
 
 @end
@@ -122,14 +117,8 @@ BOOL _SVGestureLandscapeEnabled(void) {
                NSBundle.mainBundle.bundleIdentifier, (long)st, t.x, t.y,
                (unsigned long)gr.numberOfTouches);
     }
-    if (st == UIGestureRecognizerStateBegan) {
-        SVDiagLog(@"swipe began window=%@ touches=%lu dx=%.1f dy=%.1f",
-                  NSStringFromClass(gr.view.class), (unsigned long)gr.numberOfTouches, t.x, t.y);
-        return;
-    }
+    if (st == UIGestureRecognizerStateBegan) return;
     if (st != UIGestureRecognizerStateEnded) return;
-    SVDiagLog(@"swipe ended dx=%.1f dy=%.1f touches=%lu requested=%d", t.x, t.y,
-              (unsigned long)gr.numberOfTouches, gr.sv_requested);
     if (gr.sv_requested) return;
     if (!(t.y >= SV_SWIPE_MIN_DY && fabs(t.x) * SV_SWIPE_DX_RATIO < t.y)) return;
     gr.sv_requested = YES;

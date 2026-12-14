@@ -16,7 +16,8 @@ SpringBoard 单宿主 HUD（横排竖胶囊）+ 白名单应用进程音频引�
   sha256 `45c275bf…`（终审 isa 10/10 + 4/4 全 auth、plain=0）。
 - **未上源站**——发包/推 Release/合并产品仓库必须先问用户（长期授权只覆盖 CI 出包）。
 - 设备：iPhone 15 Pro · iOS 17.2.1 · RootHide（jbroot `274E246E91791CD7`，会随引导重建变化）。
-- 用户实机测到 sha `c0b86ba2`（音量修复轮）为止：**音量调节已生效**；`45c275bf`（白名单页）待装。
+- **`45c275bf` 已实机验证（2026-12-14 diag.log 回传）：用户确认达到要求**。装包后 SpringBoard
+  （pid 20751）稳定运行 16h 无重启；白名单页已实际使用。判读见下表后「日志判读」。
 
 ### 实机验证清单
 
@@ -30,17 +31,30 @@ SpringBoard 单宿主 HUD（横排竖胶囊）+ 白名单应用进程音频引�
 | 抖音注入 + 引擎全活 + **音量调节生效** | ✅ 实机（PCM_CB b=1 / PCM_BIND b=1） |
 | QQ阅读注入 + 音量生效 | ✅ 实机（PCM_CB b=17=互斥位生效） |
 | 混音（session MixWithOthers 改写） | ✅ 用户确认 |
-| **红果短剧（巨魔应用）/ 汽水音乐（越狱屏蔽）注入** | ❓ 待验：日志零 relay=未被注入，疑似装包后没彻底重启；重启后仍无 LOAD 才归因被挡 |
-| 哔哩哔哩 | ❓ 未单独确认 |
-| 白名单页 UI（f85045b 新增） | ❓ 待验 |
+| **红果短剧（巨魔应用）/ 汽水音乐（越狱屏蔽）注入** | **定案（2026-12-14）：不追求注入**——此类应用只需混音效果，已由注入侧应用的 MixWithOthers 改写达成（用户确认）；footer 备注已覆盖 |
+| 哔哩哔哩 | ❓ 可选（不在当前白名单，未测） |
+| 白名单页 UI（f85045b 新增） | ✅ 实机（07:05 panel open；savedApps=2 落盘：抖音+QQ阅读） |
+
+### 日志判读（diag.log 2026-12-14，1948 行，03:36→19:41）
+
+- **抖音**：3 次 LOAD（03:36/14:23/16:52，a=0xffff=16 个 ObjC 钩子全装 + C 钩子/令牌位 0x0f91）；
+  STATE a=0xf（valid|takeover|mix|enabled）gain=1.0；SESSION/POLICY mix 位=1（options 0x6D 含 MixWithOthers）；
+  PCM_CB slot0 fmt=1 / PCM_BIND slot1 fmt=1，05:41、14:24、19:32 多会话全活；REPAIR b=0 全程无错误码。
+- **QQ阅读**：在白名单但本轮未测（前轮 c0b86ba2 已验 b=17 互斥位；45c275bf 引擎侧仅移除汽水 ForcePCM 死代码，可选复验）。
+- **红果/汽水**：日志零事件=从未被注入，巨魔/越狱屏蔽归因成立——按定案不再追注入路线。
+- HUD/手势：三源呼出（hardkey/SBVolumeControl/poll）、点空白关、双指阈值判定（dy=56.7<70 正确丢弃；
+  锁屏 dy=84 被 protected-data 正确拦截）、show skipped（锁屏）均符合设计。
+- 日志 ~90% 是 SVDiag 调试噪音（pan/gesture-install/probe 173+ 行），随发版移除消失。
 
 ### 待办（优先序）
 
-1. **用户装 `45c275bf` 复验**：白名单页 UI；红果/汽水**上滑彻底关闭再重开**→看「已连接」+调音量；
-   回传 `/var/mobile/Library/SuperVolumeRe/diag.log`（看有没有 `relay LOAD [com.phoenix.video]`/`[com.soda.music]`）。
-2. 若重启后仍无 LOAD → 巨魔/越狱屏蔽归因成立 → 按应用注入路线（TrollFools/JailFools，工作区有先例
-   AppLock+/VolMan 2.1.4 形态）或接受限制（面板 footer 已注明「出现在列表不代表其音频引擎已获支持」）。
-3. **发版前必做**：整文件移除 SVDiag 调试设施（清单见 §5）+ 版本 bump + 用户批准发包。
+1. **发版改造 `0.1.16-re.1`**（方案已出，待用户批准执行）：SVDiag **瘦身而非整删**——保留文件日志与
+   中继骨架供最终用户自助分析，删触摸流/probe/TICK 等调试打点（§5 已按 2026-12-14 用户决策修订）；
+   面板加日志地址说明（`/var/mobile/Library/SuperVolumeRe/diag.log`）；control bump →
+   语法自检 → push CI → `_collect.sh` 终审 → 快照 `[skip ci]`。
+2. **实机冒烟**（改造后的新构建）：语义日志仍正常落盘 + 面板/抖音音量/HUD 三源呼出/双指/点空白关。
+   QQ阅读已通过使用检验（2026-12-14），不再单独复验；白名单页无功能调整（RE 阶段收尾）。
+3. **发包**：用户批准后推 Release/上源站（未获批准前不动）。
 4. 止血开关：总开关关 = 守护进程把 filter 收回为仅 SpringBoard（偏离原版，GUI 级应急）。
 
 ## 3. 架构速记（协议真值）
@@ -67,16 +81,45 @@ SpringBoard 单宿主 HUD（横排竖胶囊）+ 白名单应用进程音频引�
 5. SpringBoard 双指：sendEvent 挂钩内质心判定为主（本机桌面双指只进 `_UISystemGestureWindow`，
    识别器永远只见单指——diag 实锤），原版识别器路线并存保留。
 6. 面板「呼出音量 HUD」按钮：已按用户要求移除（2026-12-14）。
-7. SVDiag/SVDiagRelay 调试设施（发版前移除，见 §5）。
+7. SVDiag/SVDiagRelay 调试设施（发版前按 §5 修订版瘦身：保留日志与中继，只删调试打点）。
+8. **巨魔/越狱屏蔽应用不追求注入**（2026-12-14 用户定案）：红果短剧、汽水音乐类应用只需混音效果，
+   由注入侧应用的 session MixWithOthers 改写满足（其后台播放不被注入应用打断）；
+   不引入 TrollFools/JailFools 按应用注入路线。
 
-## 5. SVDiag 移除清单（发版前逐项核对）
+## 5. SVDiag 改造清单（2026-12-14 修订：瘦身保留，不再整文件移除）
 
-- 整文件删：`SRC/SVDiag.h`、`SRC/SVDiag.m`；Makefile 三个 `*_FILES` 里的 `SVDiag.m`。
-- `Tweak.xm`：ctor 里的 SVDiagSetTag/SVDiagLog、`SVLogVolumeButtonSelectors`（3s 探测）、
-  中继 handler（`SVDIAG_RELAY_NAME` 循环注册）、app 分支的 `SVDiagSetFileLogging(NO)`。
-- `SVHUD.m`：`_SVBundleForPID`、`_SVHUDSavedCount`、`_SVObserveWindowEvent` 里的 SVDiagLog。
-- `SVGesture.m` / `SVRootListController.m` / `SVApplicationList.m` / `SVInjectionSync.m`：SVDiagLog 调用与 import。
-- 保留：音量键钩子本身（SVVolumeSummon 三源）、sendEvent 观察（改动 A 本体）。
+> 用户决策：**保留日志记录能力**（文件日志 + 中继）供最终用户自助分析，并在面板注明日志存放地址。
+> 原「整文件删 SVDiag.h/.m + Makefile 条目」作废；SVDiag.h/.m 及三个 `*_FILES` 条目全部保留。
+
+**删（调试噪音，占日志 ~90%）**：
+
+- `Tweak.xm:67-81,184`：`SVLogVolumeButtonSelectors` + 3s dispatch_after（启动 probe）。
+- `SVGesture.m:76,83,89`：pan touchesBegan/Ended/Cancelled 打点——每次触摸 dispatch_sync 落盘，
+  既是洪流（日 1100+ 行）也是 SpringBoard 性能负担；**识别器方法本体保留**（双指呼出逻辑在方法里）。
+- `SVGesture.m:126,131`：swipe began/ended 原始轨迹；保留 `:137 swipe dropped`（protected-data 拦截）
+  与 `:150 swipe accepted` 语义行。
+- `SVHUD.m:283`：two-finger ended 原始轨迹（sendEvent 观察本体与 `:314 blank tap` 保留）。
+- `SVHUD.m:200`：`swipe gesture installed window=` 改为每窗口类只记一次（现每次建窗都打，日 173 行）。
+- `AudioHooks.m:1094-1099`：TICK/TICK2 事件；其周期定时器若仅服务打点则连定时器一并删
+  （省周期唤醒，执行时核实无其他职责）。`SVDiag.h` enum 与 `SVDiag.m:123` names 表同步删两位。
+
+**留（语义日志，最终用户可自助判读）**：
+
+- 文件日志骨架 `SVDiagLog/SVDiagWrite`（候选目录回退 + 256KB 超限重来机制不变）与中继
+  `SVDiagRelay/SVDiagRelayLog`（沙盒 app 侧唯一日志通道——「没注入 vs 注入了没接上」靠它区分，
+  红果/汽水归因即实证）。节流「同一事件前 6 次必发、之后每 64 次一次」不变；实时音频线程禁打点红线不变。
+- 中继事件：LOAD/STATE/SESSION/POLICY/PCM_CB/PCM_BIND/PLAYER/QUEUE/REPAIR/LIFECYCLE/STARTUP。
+- SpringBoard/守护进程/面板现有语义行全部保留：ctor 版本行、summon source、show ok/skipped、
+  notify open/changed、volume poll change、`SVInjectionSync.m` 全部（filter updated/unsafe/master off/
+  bootstrap/prefs 异常——「静默失败必须留日志」原则的主要载体）、panel open、prefs set readback、
+  whitelist saved/visible、reloadSettings。
+- 音量键钩子本体（SVVolumeSummon 三源）与 sendEvent 观察（改动 A 本体）不动。
+
+**新增**：
+
+- `SVRootListController.m`：主面板底部新增「诊断日志」说明组——路径
+  `/var/mobile/Library/SuperVolumeRe/diag.log`（应用侧经中继汇入同一文件），Filza 可取回，反馈问题时附上。
+- `layout/DEBIAN/control`：Version bump `0.1.16-re.1`。
 
 ## 6. 方法论与坑（浓缩版，详见记忆文件）
 

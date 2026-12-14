@@ -63,29 +63,10 @@ static void SVInstallVolumeButtonHooks(void) {
         MSHookMessageEx(btn, dec, (IMP)_SVHookVolumeDec, (IMP *)&_SVOrigVolumeDec);
 }
 
-// 【调试期自证】把 SpringBoard 里音量按键相关类的方法名写进日志（设备上的真名，不凭记忆写）
-static void SVLogVolumeButtonSelectors(void) {
-    for (NSString *cls in @[@"SBLockHardwareButtonActions", @"SBVolumeHardwareButton",
-                            @"SBVolumeControl", @"SBVolumeHUDSettings"]) {
-        Class c = objc_getClass(cls.UTF8String);
-        if (!c) { SVDiagLog(@"probe class %@ absent", cls); continue; }
-        unsigned n = 0;
-        Method *ms = class_copyMethodList(c, &n);
-        NSMutableArray *names = [NSMutableArray array];
-        for (unsigned i = 0; i < n; i++) {
-            NSString *s = NSStringFromSelector(method_getName(ms[i]));
-            if ([s rangeOfString:@"volume" options:NSCaseInsensitiveSearch].location != NSNotFound)
-                [names addObject:s];
-        }
-        free(ms);
-        SVDiagLog(@"probe %@ volume methods: %@", cls, [names componentsJoinedByString:@" | "]);
-    }
-}
-
 %ctor {
     @autoreleasepool {
         NSOperatingSystemVersion v = NSProcessInfo.processInfo.operatingSystemVersion;
-        // 【调试期自证】ctor 是否执行/版本门是否放行（SVDiag.h；排障收尾后整段移除）
+        // ctor 版本行：判读注入是否发生、版本门是否放行的锚点（发版保留）
         SVDiagSetTag(@"dylib");
         SVDiagLog(@"ctor enter bundle=%@ version=%ld.%ld.%ld", NSBundle.mainBundle.bundleIdentifier,
                   (long)v.majorVersion, (long)v.minorVersion, (long)v.patchVersion);
@@ -177,11 +158,9 @@ static void SVLogVolumeButtonSelectors(void) {
                     pollLast = v;
                 }];
                 [NSRunLoop.mainRunLoop addTimer:poll forMode:NSRunLoopCommonModes];
-                // 【调试期自证】多指触摸观察 + 音量键钩子（SVDiag.h；排障收尾后移除）
+                // 【改动 A】多指触摸观察 + 音量键钩子（本体保留；调试打点已随发版瘦身摘除）
                 SVInstallWindowEventObserver();
                 SVInstallVolumeButtonHooks();
-                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC),
-                               dispatch_get_main_queue(), ^{ SVLogVolumeButtonSelectors(); });
                 // ProtectedDataWillBecomeUnavailable（block 333，体 TODO）
             });
         } else if ([bundle isEqualToString:@"wiki.qaq.apelin"]

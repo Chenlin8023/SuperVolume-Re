@@ -1,6 +1,6 @@
-// SVDiag.h — 调试期自证日志（设备无终端：写文件，Filza 取回判读）
+// SVDiag.h — 常驻诊断日志（设备无终端：写文件，Filza 取回判读）
 // 路径 /var/mobile/Library/SuperVolumeRe/（主）或进程可写的兜底目录
-// 排障收尾后整文件移除（不进发布形态）。
+// 发版形态保留（2026-12-14 定案）：删调试打点、保语义事件；面板注明日志地址。
 #import <Foundation/Foundation.h>
 #import <notify.h>
 
@@ -30,8 +30,7 @@ enum {
     SVD_EV_QUEUE = 3,     // a: slot+1 | 动作<<8（1 新建 2 设音量 3 启动 4 释放）；b: 传入值×65535
     SVD_EV_PCMCB = 4,     // a: slot+1；b: formatType | skip<<4 | status<<8
     SVD_EV_PCMBIND = 5,   // a: slot+1；b: formatType | status<<4
-    SVD_EV_TICK = 7,      // a: players | renderers<<8；b: preferPCM|forcePCM<<1|managed<<2|active<<3|queues<<4(4 位)|cbSlots<<8(4 位)
-    SVD_EV_TICK2 = 8,     // a: renderTotal 低 16 位；b: bindSlots | bindSkip<<4 | pcmCount<<8
+    // 事件号 7/8 曾是 TICK/TICK2 周期心跳，发版瘦身摘除；编号不复用（中继 notify 名按号注册）
     SVD_EV_PLAYER = 9,    // a: kind（1 AVPlayer 2 AVAudioPlayer 3 Renderer）| preferPCM<<4；b: base×65535（每类只报前几次）
     SVD_EV_SESSION = 10,  // a: active|ok<<1|mix<<2|categoryCode<<3(4 位)|policy<<7(3 位)；b: options 低 16 位
     SVD_EV_POLICY = 11,   // a: variant(1-4)|mix<<4|eligible<<5|changed<<6；b: options 低 16 位
