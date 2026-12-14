@@ -11,12 +11,13 @@ SpringBoard 单宿主 HUD（横排竖胶囊）+ 白名单应用进程音频引�
 
 ## 2. 当前状态（2026-12-14）
 
-- 代码 head：`1f9fb40`（点空白吞并 + 图标，0.1.16-re.2）+ 快照见 git log；CI 全绿。
-- **冒烟候发包**：`artifacts/roothide-package/com.chenlin8023.supervolume.re_0.1.16-re.2_iphoneos-arm64e.deb`
-  sha256 `8d583c74…`（1f9fb40：发版瘦身+面板日志说明+点空白吞并+插件图标；终审全绿 isa 10/10 + 4/4 auth、plain=0）。
-  **待实机冒烟**：语义日志落盘 / 面板说明 / 抖音点空白关 HUD 不暂停视频 / Sileo 图标 / 三源 / 双指 / 胶囊拖动。
-- 历史包：`0.1.16-re.1` sha `6965696f…`（已含瘦身+日志说明，未冒烟，被 re.2 取代）；
-  `0.1.15-re.1` sha `45c275bf…`（用户确认达标）。
+- 代码 head：`270ef1f`（点空白吞并跨进程化，0.1.16-re.3）+ 快照见 git log；CI 全绿。
+- **冒烟候发包**：`artifacts/roothide-package/com.chenlin8023.supervolume.re_0.1.16-re.3_iphoneos-arm64e.deb`
+  sha256 `8cf58034…`（270ef1f：点空白吞并跨进程化——应用进程同装观察器 + `hudVisibleState` 可见位 +
+  `/close` 通知；终审全绿 isa 10/10 + 4/4 auth、plain=0）。
+  **待实机冒烟**：**抖音视频区点空白关 HUD 不再暂停**（应用进程侧吞并）+ Sileo 图标 + 语义日志 + 三源/双指/胶囊拖动。
+- 历史包：`0.1.16-re.2` sha `8d583c74…`（图标✅、应用内点空白仍透传——观察器只在 SB 进程，被 re.3 取代）；
+  `0.1.16-re.1` sha `6965696f…`；`0.1.15-re.1` sha `45c275bf…`（用户确认达标）。
 - **未上源站**——发包/推 Release/合并产品仓库必须先问用户（长期授权只覆盖 CI 出包）。
 - 设备：iPhone 15 Pro · iOS 17.2.1 · RootHide（jbroot `274E246E91791CD7`，会随引导重建变化）。
 - **`45c275bf` 已实机验证（2026-12-14 diag.log 回传）：用户确认达到要求**。装包后 SpringBoard
